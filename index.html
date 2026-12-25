@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MARS AI — مساعد الذكاء الاصطناعي</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#0a0f1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MARS AI" />
+  <meta name="description" content="MARS AI — مساعد ذكاء اصطناعي متعدد القدرات للبرمجة، الكتابة، التحليل، الرياضيات، والترجمة." />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #0a0f1a;
+      --sidebar: #0d1422;
+      --card: #121b2d;
+      --content: #0d1422;
+      --border: rgba(255, 255, 255, 0.09);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+    }
+    html.light {
+      --background: #f8fafc;
+      --sidebar: #f1f5f9;
+      --card: #ffffff;
+      --content: #ffffff;
+      --border: rgba(15, 23, 42, 0.12);
+      --card-border: rgba(15, 23, 42, 0.12);
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* Brand tokens derived directly from the MARS AI logo */
+    .mars-gradient-bg {
+      background: linear-gradient(135deg, #e85d2a 0%, #f59b42 100%);
+    }
+    .mars-gradient-bg:hover {
+      background: linear-gradient(135deg, #d95120 0%, #e98d34 100%);
+    }
+    .mars-logo-frame {
+      background: #0d1522;
+      box-shadow: 0 0 0 1px rgba(245, 155, 66, 0.25), 0 8px 28px rgba(232, 93, 42, 0.22), 0 0 40px rgba(56, 198, 232, 0.12);
+    }
+    .mars-hero-glow {
+      position: relative;
+    }
+    .mars-hero-glow::before {
+      content: "";
+      position: absolute;
+      inset: -14px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(232,93,42,0.34) 0%, rgba(56,198,232,0.16) 55%, transparent 72%);
+      filter: blur(12px);
+      z-index: 0;
+      animation: marsPulse 4.5s ease-in-out infinite;
+    }
+    @keyframes marsPulse {
+      0%, 100% { transform: scale(1); opacity: 0.78; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    @keyframes marsFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .mars-float { animation: marsFloat 5s ease-in-out infinite; }
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .mars-cursor {
+      display: inline-block;
+      width: 7px;
+      height: 15px;
+      margin-inline-start: 3px;
+      vertical-align: -2px;
+      border-radius: 2px;
+      background: #e85d2a;
+      animation: blinkCursor 0.85s infinite;
+    }
+    .mars-dot-loader span {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #e85d2a;
+      animation: marsBounce 1.2s infinite ease-in-out both;
+    }
+    .mars-dot-loader span:nth-child(2) { background: #f59b42; animation-delay: 0.16s; }
+    .mars-dot-loader span:nth-child(3) { background: #38c6e8; animation-delay: 0.32s; }
+    @keyframes marsBounce {
+      0%, 80%, 100% { transform: scale(0.55); opacity: 0.45; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Subtle custom scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--muted-foreground) 30%, transparent);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: color-mix(in srgb, var(--muted-foreground) 50%, transparent);
+    }
+
+    /* Message markdown typography */
+    .md-content p { margin: 0 0 0.65em 0; }
+    .md-content p:last-child { margin-bottom: 0; }
+    .md-content h1, .md-content h2, .md-content h3 {
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 0.9em 0 0.4em;
+    }
+    .md-content h1:first-child, .md-content h2:first-child, .md-content h3:first-child { margin-top: 0; }
+    .md-content h1 { font-size: 1.25em; }
+    .md-content h2 { font-size: 1.12em; }
+    .md-content h3 { font-size: 1.02em; }
+    .md-content ul, .md-content ol {
+      margin: 0.4em 0 0.7em;
+      padding-inline-start: 1.4em;
+    }
+    .md-content ul { list-style-type: disc; }
+    .md-content ol { list-style-type: decimal; }
+    .md-content li { margin: 0.25em 0; }
+    .md-content blockquote {
+      margin: 0.6em 0;
+      padding: 0.45em 0.9em;
+      border-inline-start: 3px solid #e85d2a;
+      background: color-mix(in srgb, #e85d2a 8%, transparent);
+      border-radius: 6px;
+      color: var(--foreground);
+    }
+    .md-content a {
+      color: #38c6e8;
+      text-decoration: underline;
+    }
+    .md-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.7em 0;
+      font-size: 0.9em;
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .md-content th, .md-content td {
+      padding: 0.5em 0.7em;
+      border: 1px solid var(--border);
+      text-align: start;
+    }
+    .md-content th {
+      background: color-mix(in srgb, var(--muted-foreground) 12%, transparent);
+      font-weight: 600;
+    }
+    .md-content code.inline-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      padding: 0.12em 0.38em;
+      border-radius: 5px;
+      background: color-mix(in srgb, var(--muted-foreground) 15%, transparent);
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .code-block-wrap {
+      margin: 0.7em 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: #0d1522;
+      color: #e6edf3;
+      direction: ltr;
+      text-align: left;
+    }
+    .code-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: rgba(255,255,255,0.04);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      font-size: 12px;
+      color: #9fb0c3;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .code-block-wrap pre {
+      margin: 0;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #e6edf3;
+      tab-size: 2;
+    }
+    .code-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #cbd5e1;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .code-copy-btn:hover { background: rgba(232, 93, 42, 0.25); color: #fff; }
+
+    .user-bubble {
+      background: color-mix(in srgb, #e85d2a 14%, var(--card));
+      border: 1px solid color-mix(in srgb, #e85d2a 28%, var(--border));
+    }
+    .mode-pill-active {
+      background: color-mix(in srgb, #e85d2a 14%, transparent);
+      border-color: color-mix(in srgb, #e85d2a 45%, var(--border));
+      color: var(--foreground);
+    }
+    .chat-item-active {
+      background: color-mix(in srgb, #e85d2a 12%, transparent);
+      border-color: color-mix(in srgb, #e85d2a 32%, transparent);
+    }
+    .starter-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .starter-card:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, #e85d2a 55%, var(--border));
+      box-shadow: 0 6px 20px color-mix(in srgb, #e85d2a 12%, transparent);
+    }
+    .accent-focus:focus-within {
+      border-color: #e85d2a;
+      box-shadow: 0 0 0 3px color-mix(in srgb, #e85d2a 18%, transparent);
+    }
+  </style>
+</head>
+<body class="h-full bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div id="app" class="flex h-full w-full overflow-hidden relative">
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="hidden fixed inset-0 z-30 bg-black/50 md:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar"
+      class="fixed md:static inset-y-0 start-0 z-40 w-[272px] shrink-0 flex flex-col bg-[var(--sidebar)] border-e border-[var(--border)] transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-out"
+      aria-label="Sidebar">
+
+      <!-- Brand -->
+      <div class="flex items-center justify-between gap-2 px-4 py-3.5 border-b border-[var(--border)]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl mars-logo-frame overflow-hidden shrink-0 flex items-center justify-center">
+            <img class="mars-logo-img w-full h-full object-cover" alt="MARS AI" />
+          </div>
+          <div class="min-w-0">
+            <div class="font-bold text-sm tracking-wide leading-tight flex items-center gap-1.5">
+              <span>MARS</span><span class="text-[#e85d2a]">AI</span>
+            </div>
+            <div id="brandSub" class="text-xs text-[var(--muted-foreground)] truncate">مساعدك الذكي</div>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="md:hidden p-1.5 rounded-lg hover:bg-[var(--card)] text-[var(--muted-foreground)]" aria-label="Close menu">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- New Chat Button -->
+      <div class="p-3 pb-2 space-y-2.5">
+        <button id="newChatBtn"
+          class="w-full mars-gradient-bg text-white font-semibold text-sm py-2.5 px-3.5 rounded-xl flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-transform active:scale-[0.98]">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          <span data-i18n="newChat">محادثة جديدة</span>
+        </button>
+
+        <!-- Search -->
+        <div class="relative">
+          <svg class="w-3.5 h-3.5 text-[var(--muted-foreground)] absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="searchChatsInput" type="text" data-i18n-placeholder="searchChats" placeholder="ابحث في المحادثات..."
+            class="w-full text-xs ps-8 pe-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] outline-none focus:border-[#e85d2a]" />
+        </div>
+      </div>
+
+      <!-- Modes -->
+      <div class="px-3 pb-2">
+        <div class="text-xs font-medium text-[var(--muted-foreground)] px-1 mb-1.5" data-i18n="modesTitle">الأوضاع المتخصصة</div>
+        <div id="modesList" class="grid grid-cols-2 gap-1.5"></div>
+      </div>
+
+      <!-- Conversations List -->
+      <div class="flex-1 overflow-y-auto px-3 py-2 space-y-1 min-h-0">
+        <div class="flex items-center justify-between px-1 mb-1">
+          <span class="text-xs font-medium text-[var(--muted-foreground)]" data-i18n="recentChats">المحادثات</span>
+          <span id="chatCountBadge" class="text-xs text-[var(--muted-foreground)]">0</span>
+        </div>
+        <div id="chatsList" class="space-y-1"></div>
+      </div>
+
+      <!-- Footer -->
+      <div class="p-3 border-t border-[var(--border)] space-y-2">
+        <button id="installAppBtn" type="button"
+          class="hidden w-full items-center justify-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold border border-[#38c6e8]/40 bg-[#38c6e8]/10 text-[#38c6e8] hover:bg-[#38c6e8]/20 cursor-pointer transition-colors">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          <span id="installAppLabel">تثبيت التطبيق</span>
+        </button>
+
+        <button id="engineStatusBtn"
+          class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[#e85d2a] text-xs cursor-pointer transition-colors">
+          <span class="flex items-center gap-2 min-w-0">
+            <span id="engineDot" class="w-2 h-2 rounded-full shrink-0 bg-[#38c6e8]"></span>
+            <span id="engineStatusLabel" class="truncate font-medium">المحرك المحلي الذكي</span>
+          </span>
+          <svg class="w-3.5 h-3.5 text-[var(--muted-foreground)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+
+        <div class="flex items-center gap-1.5">
+          <button id="openSettingsBtn"
+            class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] border border-transparent hover:border-[var(--border)] cursor-pointer transition-colors">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span data-i18n="settings">الإعدادات</span>
+          </button>
+          <button id="exportChatBtn"
+            class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] border border-transparent hover:border-[var(--border)] cursor-pointer transition-colors">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <span data-i18n="export">تصدير</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="flex-1 flex flex-col min-w-0 h-full bg-[var(--background)]">
+
+      <!-- Top Header -->
+      <header class="shrink-0 h-14 px-3 sm:px-5 border-b border-[var(--border)] flex items-center justify-between gap-2 bg-[var(--background)]">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="openSidebarBtn" class="md:hidden p-2 rounded-lg hover:bg-[var(--card)] text-[var(--foreground)] cursor-pointer" aria-label="Open menu">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </button>
+
+          <!-- Model Tier Selector -->
+          <div class="relative">
+            <select id="modelSelect" aria-label="Model selector"
+              class="text-xs font-semibold bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-[var(--foreground)] outline-none focus:border-[#e85d2a] cursor-pointer">
+              <option value="mars-core">MARS Core</option>
+              <option value="mars-pro">MARS Pro</option>
+              <option value="mars-code">MARS Code</option>
+            </select>
+          </div>
+
+          <h1 id="chatHeaderTitle" class="hidden sm:block text-sm font-semibold truncate text-[var(--muted-foreground)] max-w-[260px] lg:max-w-[400px]">MARS AI</h1>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="openTemplatesTopBtn"
+            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] hover:border-[#e85d2a] text-[var(--foreground)] cursor-pointer transition-colors">
+            <svg class="w-3.5 h-3.5 text-[#f59b42]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+            <span class="hidden sm:inline" data-i18n="prompts">قوالب</span>
+          </button>
+
+          <button id="langToggleBtn"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[var(--card)] border border-[var(--border)] hover:border-[#38c6e8] text-[var(--foreground)] cursor-pointer transition-colors"
+            title="Switch Language">
+            EN
+          </button>
+
+          <button id="clearCurrentChatBtn"
+            class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[#ef4444] hover:bg-[var(--card)] cursor-pointer transition-colors"
+            data-i18n-title="clearChat" title="مسح المحادثة الحالية">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Messages Scroll Container -->
+      <section id="messagesViewport" class="flex-1 overflow-y-auto px-3 sm:px-6 py-5 scroll-smooth min-h-0">
+        <div id="messagesContainer" class="max-w-3xl mx-auto w-full"></div>
+      </section>
+
+      <!-- Composer -->
+      <div class="shrink-0 px-3 sm:px-6 pb-3 pt-2 bg-[var(--background)] border-t border-[var(--border)]/60">
+        <div class="max-w-3xl mx-auto w-full">
+
+          <!-- Attachment Preview Chips -->
+          <div id="attachmentsBar" class="hidden flex-wrap gap-1.5 mb-2"></div>
+
+          <!-- Input Card -->
+          <div class="accent-focus rounded-2xl bg-[var(--card)] border border-[var(--border)] p-2.5 transition-all shadow-sm">
+            <textarea id="promptInput" rows="1"
+              data-i18n-placeholder="inputPlaceholder"
+              placeholder="اسأل MARS AI أي شيء... برمجة، كتابة، تحليل، رياضيات، أو ترجمة"
+              class="w-full resize-none bg-transparent text-[var(--foreground)] placeholder:text-[var(--placeholder)] text-sm outline-none px-1.5 py-1 max-h-40 leading-relaxed"></textarea>
+
+            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]/60 mt-1">
+              <div class="flex items-center gap-1">
+                <input id="fileInput" type="file" class="hidden" multiple
+                  accept=".txt,.md,.js,.ts,.py,.json,.csv,.html,.css,.sql,.java,.cpp,.c,.go,.rs,.xml,.yml,.yaml,image/*" />
+                <button id="attachFileBtn" type="button"
+                  class="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)] cursor-pointer transition-colors"
+                  data-i18n-title="attachFile" title="إرفاق ملف أو كود">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                  <span class="hidden sm:inline" data-i18n="attach">ملف</span>
+                </button>
+
+                <button id="voiceBtn" type="button"
+                  class="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)] cursor-pointer transition-colors"
+                  data-i18n-title="voiceInput" title="إدخال صوتي">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                  <span class="hidden sm:inline" data-i18n="voice">صوت</span>
+                </button>
+
+                <span id="activeModeChip" class="text-xs px-2 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] hidden sm:inline-flex items-center gap-1"></span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span id="charCount" class="text-xs text-[var(--muted-foreground)] tabular-nums hidden sm:inline"></span>
+                <button id="stopBtn" type="button"
+                  class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#ef4444]/15 text-[#ef4444] border border-[#ef4444]/30 hover:bg-[#ef4444]/25 cursor-pointer">
+                  <svg class="w-3 h-3 fill-current" viewBox="0 0 12 12"><rect width="10" height="10" x="1" y="1" rx="2"/></svg>
+                  <span data-i18n="stop">إيقاف</span>
+                </button>
+                <button id="sendBtn" type="button"
+                  class="mars-gradient-bg text-white p-2 rounded-xl shadow-sm flex items-center justify-center cursor-pointer transition-transform active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+                  aria-label="Send message">
+                  <svg id="sendIcon" class="w-4 h-4 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p id="composerHint" class="text-center text-xs text-[var(--muted-foreground)] mt-2 px-2">
+            يعمل MARS AI فوراً بالمحرك المحلي الذكي — ويمكنك ربط مفتاح Gemini أو OpenAI من الإعدادات.
+          </p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-[var(--border)]">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg mars-logo-frame overflow-hidden">
+            <img class="mars-logo-img w-full h-full object-cover" alt="" />
+          </div>
+          <h2 class="font-bold text-sm" data-i18n="settingsTitle">إعدادات MARS AI</h2>
+        </div>
+        <button id="closeSettingsBtn" class="p-1.5 rounded-lg hover:bg-[var(--background)] text-[var(--muted-foreground)] cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex gap-1 px-4 pt-3 border-b border-[var(--border)] overflow-x-auto">
+        <button data-tab="engine" class="settings-tab px-3 py-2 text-xs font-semibold border-b-2 border-[#e85d2a] text-[var(--foreground)] cursor-pointer whitespace-nowrap" data-i18n="tabEngine">المحرك و API</button>
+        <button data-tab="persona" class="settings-tab px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-[var(--muted-foreground)] cursor-pointer whitespace-nowrap" data-i18n="tabPersona">الشخصية والأسلوب</button>
+        <button data-tab="data" class="settings-tab px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-[var(--muted-foreground)] cursor-pointer whitespace-nowrap" data-i18n="tabData">إدارة البيانات</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs flex-1">
+        <!-- Tab: Engine -->
+        <div id="tab-engine" class="space-y-3.5">
+          <div>
+            <label class="block font-semibold mb-1.5" data-i18n="providerLabel">مصدر الذكاء الاصطناعي</label>
+            <select id="providerSelect"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] outline-none focus:border-[#e85d2a]">
+              <option value="local">MARS Local Engine (يعمل فوراً بدون مفتاح API)</option>
+              <option value="gemini">Google Gemini API</option>
+              <option value="openai">OpenAI / OpenAI-Compatible API</option>
+            </select>
+          </div>
+
+          <div id="apiFieldsWrap" class="hidden space-y-3 p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+            <div id="openaiEndpointWrap" class="hidden">
+              <label class="block font-medium mb-1 text-[var(--muted-foreground)]" data-i18n="endpointLabel">رابط API (Endpoint)</label>
+              <input id="apiEndpointInput" type="url" dir="ltr" placeholder="https://api.openai.com/v1/chat/completions"
+                class="w-full px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] outline-none focus:border-[#e85d2a]" />
+            </div>
+
+            <div>
+              <label class="block font-medium mb-1 text-[var(--muted-foreground)]" data-i18n="apiKeyLabel">مفتاح API (يحفظ محلياً فقط في متصفحك)</label>
+              <input id="apiKeyInput" type="password" dir="ltr" placeholder="AIza... / sk-..."
+                class="w-full px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] outline-none focus:border-[#e85d2a]" />
+            </div>
+
+            <div>
+              <label class="block font-medium mb-1 text-[var(--muted-foreground)]" data-i18n="apiModelLabel">اسم النموذج</label>
+              <input id="apiModelInput" type="text" dir="ltr" placeholder="gemini-2.5-flash"
+                class="w-full px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] outline-none focus:border-[#e85d2a]" />
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+              <button id="testApiBtn" type="button"
+                class="px-3 py-1.5 rounded-lg font-semibold bg-[#38c6e8]/15 text-[#38c6e8] border border-[#38c6e8]/30 hover:bg-[#38c6e8]/25 cursor-pointer" data-i18n="testConn">
+                اختبار الاتصال
+              </button>
+              <span id="testApiResult" class="text-xs text-[var(--muted-foreground)]"></span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed" data-i18n="sandboxNote">
+              ملاحظة: في بعض نوافذ المعاينة المعزولة قد تُحظر طلبات API الخارجية. عند فتح ملف HTML مباشرة في المتصفح أو استضافته يعمل الاتصال المباشر مع تلقائي الرجوع للمحرك المحلي عند أي خطأ.
+            </p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-start gap-2.5">
+            <span class="text-[#38c6e8] font-bold text-sm leading-none mt-0.5">✦</span>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed" data-i18n="localInfo">
+              المحرك المحلي الذكي في MARS AI يدعم البرمجة، العمليات الحسابية الفورية، صياغة الرسائل والمقالات، خطط العمل، تحليل الملفات والكود المرفق، الترجمة السريعة، والأسئلة العامة مع ذاكرة للمحادثة.
+            </p>
+          </div>
+        </div>
+
+        <!-- Tab: Persona -->
+        <div id="tab-persona" class="hidden space-y-3.5">
+          <div>
+            <label class="block font-semibold mb-1.5" data-i18n="userNameLabel">اسمك (ليخاطبك MARS AI به)</label>
+            <input id="userNameInput" type="text" placeholder="مثال: أحمد"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] outline-none focus:border-[#e85d2a]" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1.5" data-i18n="systemPromptLabel">تعليمات النظام (System Prompt)</label>
+            <textarea id="systemPromptInput" rows="4"
+              class="w-full px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] outline-none focus:border-[#e85d2a] resize-none leading-relaxed"
+              placeholder="أنت MARS AI، مساعد ذكاء اصطناعي دقيق ومبدع..."></textarea>
+          </div>
+          <label class="flex items-center justify-between p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] cursor-pointer">
+            <span class="font-medium" data-i18n="typingEffectLabel">تفعيل تأثير الكتابة التدريجية</span>
+            <input id="typingEffectToggle" type="checkbox" class="accent-[#e85d2a] w-4 h-4" />
+          </label>
+        </div>
+
+        <!-- Tab: Data -->
+        <div id="tab-data" class="hidden space-y-3">
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2.5">
+            <div class="font-semibold" data-i18n="exportAllTitle">تصدير جميع المحادثات</div>
+            <p class="text-xs text-[var(--muted-foreground)]" data-i18n="exportAllDesc">احفظ نسخة احتياطية من كل محادثاتك بصيغة JSON.</p>
+            <button id="exportAllJsonBtn" type="button"
+              class="px-3.5 py-2 rounded-lg font-semibold bg-[var(--card)] border border-[var(--border)] hover:border-[#e85d2a] cursor-pointer" data-i18n="downloadJson">
+              تحميل ملف JSON
+            </button>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#ef4444]/8 border border-[#ef4444]/25 space-y-2.5">
+            <div class="font-semibold text-[#ef4444]" data-i18n="dangerZone">حذف جميع البيانات</div>
+            <p class="text-xs text-[var(--muted-foreground)]" data-i18n="dangerDesc">سيتم مسح جميع المحادثات والإعدادات المحفوظة نهائياً من المتصفح.</p>
+            <button id="clearAllDataBtn" type="button"
+              class="px-3.5 py-2 rounded-lg font-semibold bg-[#ef4444] text-white hover:bg-[#dc2626] cursor-pointer" data-i18n="clearAllBtn">
+              مسح الكل
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 px-5 py-3 border-t border-[var(--border)] bg-[var(--background)]/50">
+        <button id="cancelSettingsBtn" class="px-3.5 py-2 rounded-lg text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" data-i18n="cancel">إلغاء</button>
+        <button id="saveSettingsBtn" class="mars-gradient-bg text-white px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer shadow-sm" data-i18n="save">حفظ الإعدادات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prompt Templates Modal -->
+  <div id="templatesModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-xl rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-[var(--border)]">
+        <h2 class="font-bold text-sm flex items-center gap-2">
+          <svg class="w-4 h-4 text-[#f59b42]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+          <span data-i18n="templatesTitle">مكتبة القوالب الذكية</span>
+        </h2>
+        <button id="closeTemplatesBtn" class="p-1.5 rounded-lg hover:bg-[var(--background)] text-[var(--muted-foreground)] cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="templatesGrid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#0d1522] text-white border border-[#f59b42]/30 shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    // Embedded cropped MARS AI brand logo (192x192 WebP, zero external dependency)
+    const MARS_LOGO_DATA_URI = "assets/logo.png";
+
+    // --- Translations ---
+    const I18N = {
+      ar: {
+        brandSub: "مساعدك الذكي",
+        newChat: "محادثة جديدة",
+        searchChats: "ابحث في المحادثات...",
+        modesTitle: "الأوضاع المتخصصة",
+        recentChats: "المحادثات",
+        settings: "الإعدادات",
+        export: "تصدير",
+        prompts: "قوالب",
+        clearChat: "مسح المحادثة الحالية",
+        inputPlaceholder: "اسأل MARS AI أي شيء... برمجة، كتابة، تحليل، رياضيات، أو ترجمة",
+        attachFile: "إرفاق ملف أو كود",
+        attach: "ملف",
+        voiceInput: "إدخال صوتي",
+        voice: "صوت",
+        stop: "إيقاف",
+        composerHintLocal: "يعمل MARS AI فوراً بالمحرك المحلي الذكي — ويمكنك ربط مفتاح Gemini أو OpenAI من الإعدادات.",
+        composerHintApi: (provider) => `متصل بوضع ${provider} API — مع رجوع تلقائي للمحرك المحلي عند انقطاع الشبكة.`,
+        engineLocal: "المحرك المحلي الذكي",
+        settingsTitle: "إعدادات MARS AI",
+        tabEngine: "المحرك و API",
+        tabPersona: "الشخصية والأسلوب",
+        tabData: "إدارة البيانات",
+        providerLabel: "مصدر الذكاء الاصطناعي",
+        endpointLabel: "رابط API (Endpoint)",
+        apiKeyLabel: "مفتاح API (يحفظ محلياً فقط في متصفحك)",
+        apiModelLabel: "اسم النموذج",
+        testConn: "اختبار الاتصال",
+        sandboxNote: "ملاحظة: في بعض نوافذ المعاينة المعزولة قد تُحظر طلبات API الخارجية. عند فتح ملف HTML مباشرة في المتصفح أو استضافته يعمل الاتصال المباشر مع رجوع تلقائي للمحرك المحلي عند أي خطأ.",
+        localInfo: "المحرك المحلي الذكي في MARS AI يدعم البرمجة، العمليات الحسابية الفورية، صياغة الرسائل والمقالات، خطط العمل، تحليل الملفات والكود المرفق، الترجمة السريعة، والأسئلة العامة مع ذاكرة للمحادثة.",
+        userNameLabel: "اسمك (ليخاطبك MARS AI به)",
+        systemPromptLabel: "تعليمات النظام (System Prompt)",
+        typingEffectLabel: "تفعيل تأثير الكتابة التدريجية",
+        exportAllTitle: "تصدير جميع المحادثات",
+        exportAllDesc: "احفظ نسخة احتياطية من كل محادثاتك بصيغة JSON.",
+        downloadJson: "تحميل ملف JSON",
+        dangerZone: "حذف جميع البيانات",
+        dangerDesc: "سيتم مسح جميع المحادثات والإعدادات المحفوظة نهائياً من المتصفح.",
+        clearAllBtn: "مسح الكل",
+        cancel: "إلغاء",
+        save: "حفظ الإعدادات",
+        templatesTitle: "مكتبة القوالب الذكية",
+        heroTitle: "أهلاً بك في",
+        heroSubtitle: "مساعدك الذكي متعدد القدرات للبرمجة، الكتابة الإبداعية، التحليل، الرياضيات، والترجمة.",
+        copy: "نسخ",
+        copied: "تم النسخ!",
+        regenerate: "إعادة التوليد",
+        edit: "تعديل",
+        delete: "حذف",
+        noChats: "لا توجد محادثات مطابقة",
+        savedToast: "تم حفظ الإعدادات بنجاح",
+        clearedToast: "تم مسح المحادثة",
+        exportedToast: "تم تصدير المحادثة بنجاح",
+        voiceUnsupported: "الإدخال الصوتي غير مدعوم في هذا المتصفح",
+        voiceListening: "جارٍ الاستماع...",
+        thinking: "جارٍ التفكير...",
+        confirmClearAll: "هل أنت متأكد من حذف جميع المحادثات والإعدادات؟",
+        confirmDeleteChat: "حذف هذه المحادثة؟",
+        fileAdded: (n) => `تم إرفاق: ${n}`,
+        modes: [
+          { id: "general", label: "عام", icon: "◈", desc: "مساعد متوازن" },
+          { id: "coder", label: "مبرمج", icon: "⟨/⟩", desc: "أكواد وتصحيح" },
+          { id: "writer", label: "كاتب", icon: "✎", desc: "مقالات ورسائل" },
+          { id: "translator", label: "مترجم", icon: "⇄", desc: "عربي ⇄ إنجليزي" },
+          { id: "analyst", label: "محلل", icon: "▤", desc: "خطط وجداول" },
+        ],
+        starters: [
+          { icon: "⟨/⟩", title: "اكتب كود Python", sub: "سكريبت ذكي لإدارة المهام", prompt: "اكتب لي كود Python كامل لإدارة قائمة مهام مع الحفظ في ملف JSON" },
+          { icon: "✎", title: "صياغة إيميل احترافي", sub: "طلب تعاون أو اجتماع عمل", prompt: "اكتب لي إيميل احترافي بالعربية لطلب اجتماع عرض مشروع ذكاء اصطناعي" },
+          { icon: "▤", title: "خطة تعلّم 7 أيام", sub: "لتعلّم البرمجة أو الذكاء الاصطناعي", prompt: "اصنع لي خطة عمل وتعلّم لمدة 7 أيام لإتقان أساسيات الذكاء الاصطناعي" },
+          { icon: "∑", title: "احسب وفسّر", sub: "حل معادلات وحسابات سريعة", prompt: "احسب لي: (250 * 1.15) + 480 / 6 واشرح الخطوات" }
+        ],
+        templates: [
+          { cat: "برمجة", title: "صفحة هبوط HTML/CSS", prompt: "اصنع لي صفحة هبوط بسيطة وأنيقة بتقنية HTML و CSS لتطبيق MARS AI" },
+          { cat: "برمجة", title: "استعلام SQL احترافي", prompt: "اكتب استعلام SQL لتحليل أعلى 10 عملاء مبيعاً خلال آخر 30 يوماً" },
+          { cat: "كتابة", title: "بوست تسويقي جذاب", prompt: "اكتب لي منشور سوشيال ميديا جذاب للإعلان عن إطلاق تطبيق MARS AI" },
+          { cat: "كتابة", title: "سيرة ذاتية مختصرة", prompt: "ساعدني في كتابة نبذة احترافية (Summary) لسيرة ذاتية لمطور برمجيات" },
+          { cat: "تحليل", title: "تحليل SWOT لمشروع", prompt: "اعمل لي تحليل SWOT كامل لتطبيق ذكاء اصطناعي عربي جديد" },
+          { cat: "ترجمة", title: "ترجمة إلى الإنجليزية", prompt: "ترجم إلى الإنجليزية: الذكاء الاصطناعي هو مستقبل الإبداع والإنتاجية" },
+          { cat: "رياضيات", title: "حساب نسبة مئوية", prompt: "كم يساوي 18% من 4500؟" },
+          { cat: "فضاء", title: "معلومات عن كوكب المريخ", prompt: "أعطني أهم الحقائق المدهشة عن كوكب المريخ" }
+        ]
+      },
+      en: {
+        brandSub: "Your Intelligent Copilot",
+        newChat: "New Chat",
+        searchChats: "Search conversations...",
+        modesTitle: "Specialist Modes",
+        recentChats: "Conversations",
+        settings: "Settings",
+        export: "Export",
+        prompts: "Templates",
+        clearChat: "Clear current chat",
+        inputPlaceholder: "Ask MARS AI anything... coding, writing, analysis, math, or translation",
+        attachFile: "Attach file or code",
+        attach: "File",
+        voiceInput: "Voice input",
+        voice: "Voice",
+        stop: "Stop",
+        composerHintLocal: "MARS AI runs instantly on the built-in local engine — connect Gemini or OpenAI anytime in Settings.",
+        composerHintApi: (provider) => `Connected via ${provider} API — automatically falls back to Local Engine if offline.`,
+        engineLocal: "Built-in Local AI",
+        settingsTitle: "MARS AI Settings",
+        tabEngine: "Engine & API",
+        tabPersona: "Persona & Style",
+        tabData: "Data Management",
+        providerLabel: "AI Provider",
+        endpointLabel: "API Endpoint",
+        apiKeyLabel: "API Key (stored locally in your browser only)",
+        apiModelLabel: "Model Name",
+        testConn: "Test Connection",
+        sandboxNote: "Note: Sandboxed preview iframes may block outbound API requests. Opening the standalone HTML file directly in a browser enables live API calls with automatic local fallback.",
+        localInfo: "MARS AI's built-in local engine handles coding, instant math calculation, email & copy writing, structured plans, attached file/code inspection, quick AR↔EN translation, and conversational memory.",
+        userNameLabel: "Your name (optional)",
+        systemPromptLabel: "System Prompt",
+        typingEffectLabel: "Enable streaming typewriter effect",
+        exportAllTitle: "Export All Chats",
+        exportAllDesc: "Download a full JSON backup of all saved conversations.",
+        downloadJson: "Download JSON",
+        dangerZone: "Clear All Data",
+        dangerDesc: "Permanently remove all saved conversations and settings from this browser.",
+        clearAllBtn: "Clear All",
+        cancel: "Cancel",
+        save: "Save Settings",
+        templatesTitle: "Smart Prompt Library",
+        heroTitle: "Welcome to",
+        heroSubtitle: "Your multi-capability AI assistant for coding, writing, analysis, math, and translation.",
+        copy: "Copy",
+        copied: "Copied!",
+        regenerate: "Regenerate",
+        edit: "Edit",
+        delete: "Delete",
+        noChats: "No matching chats",
+        savedToast: "Settings saved",
+        clearedToast: "Chat cleared",
+        exportedToast: "Chat exported",
+        voiceUnsupported: "Voice input isn't supported in this browser",
+        voiceListening: "Listening...",
+        thinking: "Thinking...",
+        confirmClearAll: "Delete all conversations and reset settings?",
+        confirmDeleteChat: "Delete this conversation?",
+        fileAdded: (n) => `Attached: ${n}`,
+        modes: [
+          { id: "general", label: "General", icon: "◈", desc: "All-purpose" },
+          { id: "coder", label: "Coder", icon: "⟨/⟩", desc: "Code & debug" },
+          { id: "writer", label: "Writer", icon: "✎", desc: "Emails & copy" },
+          { id: "translator", label: "Translator", icon: "⇄", desc: "AR ⇄ EN" },
+          { id: "analyst", label: "Analyst", icon: "▤", desc: "Plans & tables" },
+        ],
+        starters: [
+          { icon: "⟨/⟩", title: "Write Python Code", sub: "Task manager CLI with JSON", prompt: "Write a complete Python task manager script that saves to JSON" },
+          { icon: "✎", title: "Draft Pro Email", sub: "AI project kickoff meeting", prompt: "Draft a professional email requesting a meeting to pitch an AI product" },
+          { icon: "▤", title: "7-Day Learning Plan", sub: "Master AI fundamentals", prompt: "Create a structured 7-day learning plan to master AI fundamentals" },
+          { icon: "∑", title: "Solve & Explain", sub: "Instant math evaluator", prompt: "Calculate: (250 * 1.15) + 480 / 6 and explain the steps" }
+        ],
+        templates: [
+          { cat: "Code", title: "HTML/CSS Landing Page", prompt: "Create a sleek HTML and CSS landing page for MARS AI" },
+          { cat: "Code", title: "SQL Analytics Query", prompt: "Write a SQL query to find the top 10 customers over the last 30 days" },
+          { cat: "Writing", title: "Launch Social Post", prompt: "Write an engaging launch post announcing MARS AI" },
+          { cat: "Writing", title: "Resume Summary", prompt: "Write a strong professional resume summary for a software developer" },
+          { cat: "Analysis", title: "SWOT Analysis", prompt: "Build a SWOT analysis table for a new AI assistant startup" },
+          { cat: "Translate", title: "Translate to Arabic", prompt: "Translate to Arabic: Artificial intelligence unlocks human creativity" },
+          { cat: "Math", title: "Percentage Calculation", prompt: "What is 18% of 4500?" },
+          { cat: "Space", title: "Facts about Mars", prompt: "Give me amazing facts about planet Mars" }
+        ]
+      }
+    };
+
+    // --- State Management ---
+    const STORAGE_KEY = "mars_ai_state_v1";
+    const defaultSettings = {
+      lang: "ar",
+      provider: "local",
+      apiKey: "",
+      apiModel: "gemini-2.5-flash",
+      apiEndpoint: "https://api.openai.com/v1/chat/completions",
+      userName: "",
+      systemPrompt: "أنت MARS AI، مساعد ذكاء اصطناعي متطور، دقيق، وعملي. أجب بوضوح وتنظيم مع أمثلة عملية عندما يكون ذلك مفيداً.",
+      typingEffect: true,
+      modelTier: "mars-core",
+      mode: "general"
+    };
+
+    let state = loadState();
+    let pendingAttachments = [];
+    let isGenerating = false;
+    let cancelStreamFlag = false;
+    let recognition = null;
+    let isRecording = false;
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            settings: { ...defaultSettings, ...(parsed.settings || {}) },
+            chats: Array.isArray(parsed.chats) ? parsed.chats : [],
+            activeChatId: parsed.activeChatId || null
+          };
+        }
+      } catch (_) {}
+      const id = uid();
+      return {
+        settings: { ...defaultSettings },
+        chats: [{ id, title: "محادثة جديدة", createdAt: Date.now(), updatedAt: Date.now(), messages: [] }],
+        activeChatId: id
+      };
+    }
+
+    let serverInfo = { available: false, provider: "local", model: "mars-local", serverConfigured: false };
+    let deferredInstallPrompt = null;
+    let syncTimer = null;
+
+    function isHttpServed() {
+      return location.protocol === "http:" || location.protocol === "https:";
+    }
+
+    function scheduleServerSync() {
+      if (!serverInfo.available || !isHttpServed()) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        fetch("/api/chats", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chats: state.chats })
+        }).catch(() => {});
+      }, 450);
+    }
+
+    async function initServerConnection() {
+      if (!isHttpServed()) return;
+      try {
+        const res = await fetch("/api/health", { cache: "no-store" });
+        if (!res.ok) return;
+        const info = await res.json();
+        if (!info || !info.ok) return;
+        serverInfo = {
+          available: true,
+          provider: info.provider || "local",
+          model: info.model || "mars-local",
+          serverConfigured: Boolean(info.serverConfigured)
+        };
+        applyTranslations();
+
+        // Sync saved chats from server if available
+        const chatRes = await fetch("/api/chats", { cache: "no-store" });
+        if (chatRes.ok) {
+          const data = await chatRes.json();
+          if (Array.isArray(data.chats) && data.chats.length > 0) {
+            const localEmpty = state.chats.length <= 1 && (state.chats[0]?.messages?.length || 0) === 0;
+            if (localEmpty) {
+              state.chats = data.chats;
+              state.activeChatId = data.chats[0].id;
+            } else {
+              // Merge by id keeping newest updatedAt
+              const map = new Map();
+              for (const c of [...data.chats, ...state.chats]) {
+                const prev = map.get(c.id);
+                if (!prev || (c.updatedAt || 0) >= (prev.updatedAt || 0)) map.set(c.id, c);
+              }
+              state.chats = Array.from(map.values()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            }
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+            renderChatsList();
+            renderMessages();
+          } else if (state.chats.some(c => c.messages.length > 0)) {
+            scheduleServerSync();
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function callServerChat(chat) {
+      const payload = {
+        messages: chat.messages.slice(-16).map(m => ({
+          role: m.role,
+          content: m.fullTextForApi || m.content
+        })),
+        systemPrompt: state.settings.systemPrompt,
+        mode: state.settings.mode,
+        lang: state.settings.lang
+      };
+      // If user explicitly configured a client provider/key, forward it securely to the same-origin proxy
+      if (state.settings.provider !== "local" && state.settings.apiKey.trim()) {
+        payload.provider = state.settings.provider;
+        payload.apiKey = state.settings.apiKey.trim();
+        payload.apiModel = state.settings.apiModel.trim();
+        payload.apiEndpoint = state.settings.apiEndpoint.trim();
+      }
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `Server HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      scheduleServerSync();
+    }
+
+    function getActiveChat() {
+      let c = state.chats.find(x => x.id === state.activeChatId);
+      if (!c) {
+        c = state.chats[0];
+        if (!c) {
+          c = { id: uid(), title: t().newChat, createdAt: Date.now(), updatedAt: Date.now(), messages: [] };
+          state.chats.unshift(c);
+        }
+        state.activeChatId = c.id;
+      }
+      return c;
+    }
+
+    function t() { return I18N[state.settings.lang] || I18N.ar; }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.opacity = "1";
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.style.opacity = "0"; }, 2200);
+    }
+
+    // --- Safe HTML & Markdown Renderer ---
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderInline(text) {
+      let s = escapeHtml(text);
+      // Inline code
+      s = s.replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>');
+      // Bold
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      // Italic
+      s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+      // Links
+      s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      return s;
+    }
+
+    function renderMarkdown(raw) {
+      if (!raw) return "";
+      const codeBlocks = [];
+      let text = String(raw).replace(/\r\n/g, "\n");
+      text = text.replace(/```([a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        const safeLang = escapeHtml(lang || "code");
+        const safeCode = escapeHtml(code.replace(/\n$/, ""));
+        codeBlocks.push(
+          `<div class="code-block-wrap">
+            <div class="code-block-head">
+              <span>${safeLang}</span>
+              <button type="button" class="code-copy-btn" data-copy-code="${idx}">${escapeHtml(t().copy)}</button>
+            </div>
+            <pre><code data-code-idx="${idx}">${safeCode}</code></pre>
+          </div>`
+        );
+        return `\u0000CODEBLOCK_${idx}\u0000`;
+      });
+
+      const lines = text.split("\n");
+      let html = "";
+      let i = 0;
+
+      while (i < lines.length) {
+        const line = lines[i];
+        const trim = line.trim();
+
+        if (!trim) { i++; continue; }
+
+        const cbMatch = trim.match(/^\u0000CODEBLOCK_(\d+)\u0000$/);
+        if (cbMatch) {
+          html += codeBlocks[Number(cbMatch[1])];
+          i++;
+          continue;
+        }
+
+        // Heading
+        const hMatch = trim.match(/^(#{1,3})\s+(.+)$/);
+        if (hMatch) {
+          const lvl = hMatch[1].length;
+          html += `<h${lvl}>${renderInline(hMatch[2])}</h${lvl}>`;
+          i++;
+          continue;
+        }
+
+        // Blockquote
+        if (trim.startsWith("> ")) {
+          const qLines = [];
+          while (i < lines.length && lines[i].trim().startsWith("> ")) {
+            qLines.push(renderInline(lines[i].trim().slice(2)));
+            i++;
+          }
+          html += `<blockquote>${qLines.join("<br>")}</blockquote>`;
+          continue;
+        }
+
+        // Table
+        if (trim.includes("|") && i + 1 < lines.length && /^\|?[\s:-]+\|[\s|:-]+$/.test(lines[i + 1].trim())) {
+          const parseRow = r => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+          const headers = parseRow(trim);
+          i += 2;
+          let rowsHtml = "";
+          while (i < lines.length && lines[i].trim().includes("|") && lines[i].trim().length > 0) {
+            const cells = parseRow(lines[i]);
+            rowsHtml += `<tr>${cells.map(c => `<td>${renderInline(c)}</td>`).join("")}</tr>`;
+            i++;
+          }
+          html += `<div class="overflow-x-auto"><table><thead><tr>${headers.map(h => `<th>${renderInline(h)}</th>`).join("")}</tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+          continue;
+        }
+
+        // Unordered list
+        if (/^[-*•]\s+/.test(trim)) {
+          let items = "";
+          while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
+            items += `<li>${renderInline(lines[i].trim().replace(/^[-*•]\s+/, ""))}</li>`;
+            i++;
+          }
+          html += `<ul>${items}</ul>`;
+          continue;
+        }
+
+        // Ordered list
+        if (/^\d+\.\s+/.test(trim)) {
+          let items = "";
+          while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+            items += `<li>${renderInline(lines[i].trim().replace(/^\d+\.\s+/, ""))}</li>`;
+            i++;
+          }
+          html += `<ol>${items}</ol>`;
+          continue;
+        }
+
+        // Paragraph
+        const pLines = [];
+        while (i < lines.length) {
+          const cur = lines[i].trim();
+          if (!cur || /^\u0000CODEBLOCK_\d+\u0000$/.test(cur) || /^#{1,3}\s+/.test(cur) || /^[-*•]\s+/.test(cur) || /^\d+\.\s+/.test(cur) || cur.startsWith("> ")) break;
+          pLines.push(renderInline(cur));
+          i++;
+        }
+        html += `<p>${pLines.join("<br>")}</p>`;
+      }
+
+      // Restore any inline codeblock placeholders if any remained
+      html = html.replace(/\u0000CODEBLOCK_(\d+)\u0000/g, (_, idx) => codeBlocks[Number(idx)] || "");
+      return html;
+    }
+
+    // --- Safe Math Expression Evaluator ---
+    function tryEvalMath(query) {
+      // Normalize Arabic digits & symbols
+      let q = query
+        .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+        .replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-")
+        .replace(/\^/g, "**");
+
+      // Check percentage: "18% من 4500" or "18% of 4500"
+      const pctMatch = q.match(/(\d+(?:\.\d+)?)\s*%\s*(?:من|of)\s*(\d+(?:\.\d+)?)/i);
+      if (pctMatch) {
+        const p = parseFloat(pctMatch[1]);
+        const base = parseFloat(pctMatch[2]);
+        const res = (p / 100) * base;
+        return { expr: `${p}% × ${base}`, result: Number(res.toFixed(6)) };
+      }
+
+      // Extract clean math expression candidate
+      const exprMatch = q.match(/(?:^|[:=؟?\s])([0-9+\-*/().%\s**]{3,})/);
+      if (!exprMatch) return null;
+      const expr = exprMatch[1].trim();
+      if (!/\d/.test(expr) || !/[+\-*/]/.test(expr)) return null;
+      if (!/^[0-9+\-*/().\s]+$/.test(expr)) return null;
+      try {
+        // Safe recursive-descent / strict Function with regex whitelist above
+        const val = Function(`"use strict"; return (${expr});`)();
+        if (typeof val === "number" && Number.isFinite(val)) {
+          return { expr, result: Number(val.toFixed(8)) };
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    // --- Quick AR <-> EN Dictionary ---
+    const TRANSLATION_PHRASES = [
+      ["الذكاء الاصطناعي هو مستقبل الإبداع والإنتاجية", "Artificial intelligence is the future of creativity and productivity."],
+      ["الذكاء الاصطناعي يغير العالم", "Artificial intelligence is changing the world."],
+      ["مرحبا كيف حالك", "Hello, how are you?"],
+      ["صباح الخير", "Good morning!"],
+      ["مساء الخير", "Good evening!"],
+      ["شكرا جزيلا", "Thank you very much!"],
+      ["Artificial intelligence unlocks human creativity", "الذكاء الاصطناعي يُطلق العنان للإبداع البشري."],
+      ["Hello, how are you?", "مرحباً، كيف حالك؟"],
+      ["Good morning", "صباح الخير"],
+      ["Thank you", "شكراً لك"],
+    ];
+
+    const WORD_DICT_AR_EN = {
+      "الذكاء": "intelligence", "الاصطناعي": "artificial", "تطبيق": "application",
+      "برمجة": "programming", "مستقبل": "future", "العالم": "the world",
+      "مرحبا": "hello", "أهلا": "welcome", "شكرا": "thank you", "نجاح": "success",
+      "عمل": "work", "مشروع": "project", "فكرة": "idea", "كوكب": "planet", "المريخ": "Mars",
+      "بيانات": "data", "نظام": "system", "خطة": "plan", "إبداع": "creativity", "إنتاجية": "productivity",
+      "الوقت": "time", "التعلم": "learning", "التعليم": "education", "صديق": "friend", "جميل": "beautiful"
+    };
+
+    const WORD_DICT_EN_AR = {
+      "hello": "مرحباً", "hi": "أهلاً", "mars": "المريخ", "planet": "كوكب",
+      "ai": "الذكاء الاصطناعي", "artificial": "اصطناعي", "intelligence": "ذكاء",
+      "app": "تطبيق", "code": "كود", "future": "المستقبل", "creative": "إبداعي",
+      "creativity": "الإبداع", "project": "مشروع", "plan": "خطة", "success": "نجاح",
+      "world": "العالم", "human": "الإنسان", "data": "بيانات", "work": "عمل", "fast": "سريع",
+      "smart": "ذكي", "thank": "شكراً", "you": "لك", "good": "جيد", "morning": "صباح"
+    };
+
+    // --- Built-in Smart Local AI Engine ---
+    function generateLocalResponse(userText, attachments, chatHistory) {
+      const lang = state.settings.lang;
+      const isAr = /[\u0600-\u06FF]/.test(userText) || lang === "ar";
+      const low = userText.toLowerCase();
+      const namePrefix = state.settings.userName ? (isAr ? ` ${state.settings.userName}` : ` ${state.settings.userName}`) : "";
+      const mode = state.settings.mode;
+
+      // Remember name if introduced
+      const introMatchAr = userText.match(/(?:اسمي|أنا اسمي)\s+([\u0600-\u06FFa-zA-Z]{2,20})/);
+      const introMatchEn = userText.match(/(?:my name is|i am|call me)\s+([a-zA-Z\u0600-\u06FF]{2,20})/i);
+      if (introMatchAr || introMatchEn) {
+        const picked = (introMatchAr || introMatchEn)[1];
+        if (!["مبرمج","مطور","طالب","أريد","اريد","not","here","asking"].includes(picked.toLowerCase())) {
+          state.settings.userName = picked;
+          saveState();
+          return isAr
+            ? `تشرفت بك يا **${picked}**! ✦\n\nلقد حفظت اسمك في إعدادات **MARS AI**. كيف يمكنني مساعدتك اليوم في البرمجة، الكتابة، التحليل، أو أي فكرة تعمل عليها؟`
+            : `Nice to meet you, **${picked}**! ✦\n\nI've saved your name in **MARS AI** settings. What can I help you build, write, or explore today?`;
+        }
+      }
+
+      // 1. File / Attachment analysis
+      if (attachments && attachments.length > 0) {
+        const summaries = attachments.map(att => {
+          if (att.isImage) {
+            return isAr
+              ? `- **${att.name}** (صورة مرفقة، الحجم: ${att.sizeLabel}) — جاهزة للتحليل البصري المتقدم عند ربط مفتاح Gemini API من الإعدادات.`
+              : `- **${att.name}** (Image attachment, size: ${att.sizeLabel}) — ready for full vision analysis when a Gemini API key is connected in Settings.`;
+          }
+          const lines = att.content.split(/\r?\n/).length;
+          const words = att.content.trim() ? att.content.trim().split(/\s+/).length : 0;
+          const funcs = (att.content.match(/(?:function\s+\w+|def\s+\w+|class\s+\w+|const\s+\w+\s*=\s*\()/g) || []).slice(0, 6);
+          const preview = att.content.slice(0, 320).trim();
+          const ext = att.name.split(".").pop() || "txt";
+          if (isAr) {
+            return `### 📄 تحليل الملف: \`${att.name}\`
+- **الأسطر:** ${lines} سطر | **الكلمات:** ${words} كلمة | **الحجم:** ${att.sizeLabel}
+${funcs.length ? `- **تراكيب/دوال مكتشفة:** ${funcs.map(f => `\`${f.trim()}\``).join("، ")}\n` : ""}
+\`\`\`${ext}
+${preview}${att.content.length > 320 ? "\n..." : ""}
+\`\`\``;
+          } else {
+            return `### 📄 File Analysis: \`${att.name}\`
+- **Lines:** ${lines} | **Words:** ${words} | **Size:** ${att.sizeLabel}
+${funcs.length ? `- **Detected symbols:** ${funcs.map(f => `\`${f.trim()}\``).join(", ")}\n` : ""}
+\`\`\`${ext}
+${preview}${att.content.length > 320 ? "\n..." : ""}
+\`\`\``;
+          }
+        }).join("\n\n");
+        return summaries + (isAr
+          ? "\n\n> أخبرني ما الذي تريده تحديداً على هذا الملف (مراجعة أخطاء، إعادة هيكلة، شرح، أو تلخيص)."
+          : "\n\n> Tell me what you'd like to do next (bug review, refactor, explanation, or summary).");
+      }
+
+      // 2. Greetings & Identity
+      if (/^(مرحبا|مرحباً|اهلا|أهلا|أهلاً|السلام عليكم|هاي|هلو|صباح الخير|مساء الخير|hi|hello|hey|salam)(?:\s|$|[!؟،.,])/i.test(userText.trim())) {
+        return isAr
+          ? `أهلاً بك يا${namePrefix || " صديقي"}! أنا **MARS AI** 🚀\n\nكيف أساعدك الآن؟ يمكنك تجربة أحد هذه المسارات:\n- **برمجة وتطوير:** اكتب لي ما تريد بلغة Python أو JavaScript أو HTML/SQL.\n- **كتابة وصياغة:** إيميلات، مقالات، بوستات تسويقية، وسير ذاتية.\n- **حسابات وتحليل:** معادلات فورية، خطط عمل، وجداول SWOT.\n- **تحليل الملفات:** أرفق أي ملف كود أو نص وسأفحصه لك مباشرة.`
+          : `Welcome${namePrefix}! I'm **MARS AI** 🚀\n\nHow can I help right now?\n- **Coding:** Ask for Python, JavaScript, HTML/CSS, or SQL examples.\n- **Writing:** Emails, posts, summaries, and bios.\n- **Math & Planning:** Instant calculations, 7-day plans, and SWOT tables.\n- **File Review:** Attach any code or text file for instant inspection.`;
+      }
+
+      if (/من أنت|من انت|ما هو mars|عرف بنفسك|who are you|what is mars ai|اسمك/i.test(low)) {
+        return isAr
+          ? `أنا **MARS AI** — مساعد ذكاء اصطناعي صُمّم بهوية المريخ والشبكات العصبية المدارية.\n\n| القدرة | التفاصيل |\n| --- | --- |\n| المحرك الافتراضي | محرك محلي ذكي يعمل فوراً بدون مفتاح API |\n| الربط السحابي | يدعم **Google Gemini** و **OpenAI** من الإعدادات |\n| الأوضاع المتخصصة | عام، مبرمج، كاتب، مترجم، محلل |\n| الخصوصية | محادثاتك وإعداداتك تُحفظ محلياً في متصفحك فقط |\n\nالوضع النشط حالياً: **${state.settings.modelTier.toUpperCase()} (${mode})**.`
+          : `I'm **MARS AI** — an intelligent assistant inspired by Mars orbital neural systems.\n\n| Capability | Details |\n| --- | --- |\n| Default Engine | Instant built-in local engine (no key required) |\n| Cloud APIs | Supports **Google Gemini** & **OpenAI** in Settings |\n| Specialist Modes | General, Coder, Writer, Translator, Analyst |\n| Privacy | Chats & settings stay locally in your browser |\n\nActive tier: **${state.settings.modelTier.toUpperCase()} (${mode})**.`;
+      }
+
+      // 3. Math calculation
+      const math = tryEvalMath(userText);
+      if (math) {
+        return isAr
+          ? `### 🧮 نتيجة الحساب\n\nالمعادلة: \`${math.expr}\`\n\n**النتيجة النهائية:** \`${math.result}\`\n\n> نصيحة: تم تنفيذ الحساب وفق أولوية العمليات الرياضية (الأقواس ← الأسس ← الضرب والقسمة ← الجمع والطرح).`
+          : `### 🧮 Calculation Result\n\nExpression: \`${math.expr}\`\n\n**Final Answer:** \`${math.result}\`\n\n> Evaluated using standard order of operations (PEMDAS).`;
+      }
+
+      // 4. Translation
+      if (/ترجم|translate/i.test(low) || mode === "translator") {
+        const clean = userText.replace(/^(ترجم(?:\s+لي)?(?:\s+إلى|\s+الى)?(?:\s+الإنجليزية|\s+الانجليزية|\s+العربية)?\s*[:：-]?|translate(?:\s+to\s+(?:arabic|english))?\s*[:：-]?)/i, "").trim();
+        const target = clean || userText.trim();
+        const toAr = !/[\u0600-\u06FF]/.test(target);
+        const exact = TRANSLATION_PHRASES.find(([a, b]) =>
+          a.replace(/[ًٌٍَُِّْ،.!?]/g, "").toLowerCase() === target.replace(/[ًٌٍَُِّْ،.!?]/g, "").toLowerCase() ||
+          b.replace(/[.,!?]/g, "").toLowerCase() === target.replace(/[.,!?]/g, "").toLowerCase()
+        );
+        if (exact) {
+          return isAr
+            ? `### ⇄ الترجمة\n\n**النص الأصلي:**\n> ${target}\n\n**الترجمة المقترحة:**\n> **${toAr ? exact[0] : exact[1]}**`
+            : `### ⇄ Translation\n\n**Source:**\n> ${target}\n\n**Translation:**\n> **${toAr ? exact[0] : exact[1]}**`;
+        }
+        const words = target.replace(/[.,!?،؟]/g, "").split(/\s+/);
+        const dict = toAr ? WORD_DICT_EN_AR : WORD_DICT_AR_EN;
+        const translated = words.map(w => dict[w.toLowerCase()] || dict[w] || w).join(" ");
+        return isAr
+          ? `### ⇄ ترجمة أولية (الوضع المحلي)\n\n**الأصل:** ${target}\n\n**الترجمة التقريبية:** ${translated}\n\n> لترجمة أدبية وسياقية كاملة لأي فقرة طويلة، يمكنك ربط مفتاح **Gemini API** مجاني من زر **الإعدادات ← المحرك و API**.`
+          : `### ⇄ Quick Translation (Local Mode)\n\n**Source:** ${target}\n\n**Draft output:** ${translated}\n\n> For nuanced paragraph-level translation, connect a **Gemini API** key inside **Settings → Engine & API**.`;
+      }
+
+      // 5. Coding requests
+      if (/python|بايثون|مهام|todo|سكريبت/i.test(low) && (mode === "coder" || /كود|code|اكتب|write|اصنع|سكريبت|script/i.test(low))) {
+        return (isAr
+          ? `### 🐍 كود Python متكامل لإدارة المهام (مع حفظ JSON)\n\nإليك تطبيقاً نظيفاً ومنظماً يعمل مباشرة من الطرفية:\n\n`
+          : `### 🐍 Complete Python Task Manager (JSON Storage)\n\nClean, runnable CLI script:\n\n`)
+          + `\`\`\`python
+import json
+from pathlib import Path
+from datetime import datetime
+
+DB_FILE = Path("mars_tasks.json")
+
+def load_tasks() -> list[dict]:
+    if DB_FILE.exists():
+        return json.loads(DB_FILE.read_text(encoding="utf-8"))
+    return []
+
+def save_tasks(tasks: list[dict]) -> None:
+    DB_FILE.write_text(json.dumps(tasks, ensure_ascii=False, indent=2), encoding="utf-8")
+
+def add_task(title: str) -> None:
+    tasks = load_tasks()
+    tasks.append({
+        "id": len(tasks) + 1,
+        "title": title,
+        "done": False,
+        "created_at": datetime.now().isoformat(timespec="minutes"),
+    })
+    save_tasks(tasks)
+    print(f"✓ Added: {title}")
+
+def complete_task(task_id: int) -> None:
+    tasks = load_tasks()
+    for t in tasks:
+        if t["id"] == task_id:
+            t["done"] = True
+            save_tasks(tasks)
+            print(f"✓ Completed #{task_id}")
+            return
+    print("Task not found.")
+
+def list_tasks() -> None:
+    for t in load_tasks():
+        mark = "✔" if t["done"] else "○"
+        print(f"{mark} [{t['id']}] {t['title']}")
+
+if __name__ == "__main__":
+    add_task("Launch MARS AI prototype")
+    list_tasks()
+\`\`\`\n\n`
+          + (isAr ? "**التشغيل:** `python mars_tasks.py` — ويمكنني إضافة أولويات أو واجهة ويب FastAPI إذا أردت." : "**Run:** `python mars_tasks.py` — ask if you'd like priorities or a FastAPI backend.");
+      }
+
+      if (/html|css|صفحة هبوط|landing page|موقع|ويب/i.test(low)) {
+        return (isAr
+          ? `### 🌐 صفحة هبوط عصرية لتطبيق MARS AI (HTML + CSS)\n\nملف واحد جاهز للفتح في المتصفح مباشرة:\n\n`
+          : `### 🌐 Modern MARS AI Landing Page (HTML + CSS)\n\nSingle-file ready to open in any browser:\n\n`)
+          + `\`\`\`html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MARS AI</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #0d1522; color: #f8fafc; min-height: 100vh; display: grid; place-items: center; }
+    .hero { text-align: center; max-width: 640px; padding: 32px; }
+    h1 { font-size: 3rem; margin: 0 0 12px; letter-spacing: 0.04em; }
+    h1 span { color: #f59b42; }
+    p { color: #94a3b8; font-size: 1.1rem; line-height: 1.7; }
+    .cta { display: inline-block; margin-top: 24px; padding: 14px 28px; border-radius: 12px; background: linear-gradient(135deg, #e85d2a, #f59b42); color: #fff; text-decoration: none; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <h1>MARS <span>AI</span></h1>
+    <p>مساعد الذكاء الاصطناعي القادم للبرمجة، الكتابة، التحليل، والابتكار السريع.</p>
+    <a class="cta" href="#start">ابدأ الآن</a>
+  </section>
+</body>
+</html>
+\`\`\``;
+      }
+
+      if (/sql|قاعدة بيانات|database|استعلام/i.test(low)) {
+        return (isAr
+          ? `### 🗄️ استعلام SQL لتحليل أعلى 10 عملاء مبيعاً (آخر 30 يوماً)\n\n`
+          : `### 🗄️ Top 10 Customers SQL Query (Last 30 Days)\n\n`)
+          + `\`\`\`sql
+SELECT
+  c.customer_id,
+  c.full_name,
+  COUNT(o.order_id) AS total_orders,
+  ROUND(SUM(o.total_amount), 2) AS revenue
+FROM customers c
+INNER JOIN orders o ON o.customer_id = c.customer_id
+WHERE o.order_date >= CURRENT_DATE - INTERVAL '30 days'
+  AND o.status = 'completed'
+GROUP BY c.customer_id, c.full_name
+ORDER BY revenue DESC
+LIMIT 10;
+\`\`\`\n\n`
+          + (isAr ? "> **نصيحة أداء:** أنشئ فهرساً مركباً على `(status, order_date)` لتسريع التنفيذ." : "> **Performance tip:** Add a composite index on `(status, order_date)`.");
+      }
+
+      if (/javascript|js|react|api|fetch|كود|code|دالة|function|برنامج/i.test(low) || mode === "coder") {
+        return (isAr
+          ? `### ⟨/⟩ نموذج عملي بلغة JavaScript (Async Fetch + معالجة أخطاء)\n\nبما أنك في وضع البرمجة، إليك قالب احترافي قابل لإعادة الاستخدام:\n\n`
+          : `### ⟨/⟩ Reusable JavaScript Template (Async Fetch + Error Handling)\n\nHere's a clean starter pattern:\n\n`)
+          + `\`\`\`javascript
+async function askMarsAI(prompt, apiKey) {
+  try {
+    const res = await fetch(
+      \`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=\${apiKey}\`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+        }),
+      }
+    );
+    if (!res.ok) throw new Error(\`HTTP \${res.status}\`);
+    const data = await res.json();
+    return data.candidates?.[0]?.content?.parts?.[0]?.text ?? "No response";
+  } catch (err) {
+    console.error("MARS AI error:", err.message);
+    throw err;
+  }
+}
+\`\`\`\n\n`
+          + (isAr ? "حدد لي **اللغة المطلوبة** والميزة التي تريد بناءها (أو ألصق كودك لأراجعه وأصلحه)." : "Tell me the **exact language & goal** (or paste your code to review/debug).");
+      }
+
+      // 6. Email / Social / Resume Writing
+      if (/إيميل|ايميل|رسالة|email|بريد/i.test(low)) {
+        return isAr
+          ? `### ✉️ مسودة إيميل احترافي
+
+**الموضوع:** طلب اجتماع لعرض مشروع MARS AI
+
+---
+
+تحية طيبة أستاذ/ة **[اسم المستلم]**،
+
+أتمنى أن تكون بخير. أود دعوتكم لاجتماع قصير (20 دقيقة) لاستعراض **MARS AI**، وهو تطبيق ذكاء اصطناعي مصمم لتسريع إنجاز المهام في البرمجة، الكتابة، وتحليل البيانات بواجهة عربية سلسة.
+
+**أبرز ما سنستعرضه:**
+- تجربة عملية مباشرة للتطبيق وقدراته.
+- فرص التعاون والتطوير المشترك.
+- خارطة الطريق للمرحلة القادمة.
+
+هل يناسبكم يوم **[اليوم]** الساعة **[الوقت]**، أم تفضّلون موعداً آخر؟
+
+مع خالص التقدير،  
+**${state.settings.userName || "[اسمك]"}**`
+          : `### ✉️ Professional Email Draft
+
+**Subject:** Quick Meeting Request — MARS AI Showcase
+
+---
+
+Hi **[Recipient Name]**,
+
+I hope you're doing well. I'd love to schedule a brief 20-minute call to walk you through **MARS AI**, an intelligent assistant built for faster coding, writing, and analysis.
+
+**What we'll cover:**
+- A live interactive demo.
+- Potential collaboration opportunities.
+- Upcoming roadmap highlights.
+
+Would **[Day]** at **[Time]** work for you?
+
+Best regards,  
+**${state.settings.userName || "[Your Name]"}**`;
+      }
+
+      if (/بوست|منشور|سوشيال|تسويق|post|tweet|linkedin/i.test(low)) {
+        return isAr
+          ? `### 🚀 منشور جاهز للإطلاق
+
+**تعرّف على MARS AI — مساعدك الذكي القادم!**
+
+لم تعد بحاجة للتنقل بين عشرات الأدوات. مع **MARS AI** يمكنك الآن:
+- توليد ومراجعة الأكواد البرمجية في ثوانٍ.
+- كتابة الإيميلات والمحتوى الإبداعي بدقة.
+- بناء خطط العمل وتحليل الملفات مباشرة.
+- التبديل السلس بين العربية والإنجليزية.
+
+**جرّبه الآن وابدأ رحلتك نحو المريخ الرقمي!**
+
+\`#MARS_AI\` \`#الذكاء_الاصطناعي\` \`#تطوير\` \`#إنتاجية\``
+          : `### 🚀 Launch Post
+
+**Meet MARS AI — your next-gen intelligent workspace.**
+
+Stop juggling tabs. With **MARS AI**, you can:
+- Write & review code in seconds.
+- Draft sharp emails and creative copy.
+- Generate structured plans & inspect files.
+- Switch effortlessly between English & Arabic.
+
+Ready for liftoff?
+
+\`#MARS_AI\` \`#ArtificialIntelligence\` \`#Productivity\``;
+      }
+
+      if (/سيرة ذاتية|cv|resume|نبذة/i.test(low)) {
+        return isAr
+          ? `### 📄 نبذة احترافية للسيرة الذاتية (Summary)
+
+> **مطور برمجيات شغوف ببناء تطبيقات الويب وحلول الذكاء الاصطناعي العملية.** أمتلك خبرة في تصميم واجهات مستخدم سريعة ومتجاوبة، تطوير واجهات برمجية نظيفة (APIs)، وتحويل الأفكار المعقدة إلى منتجات رقمية قابلة للتوسع تحقق أثراً ملموساً للمستخدمين.
+
+**نصيحة لتحسينها:** أضف **رقماً ملموساً** (مثل: *"ساهمت في تسريع الأداء بنسبة 40%"*) وأبرز **3 تقنيات أساسية** تتقنها.`
+          : `### 📄 Resume Summary
+
+> **Product-focused software developer specializing in modern web apps and practical AI integrations.** Experienced in building fast, responsive interfaces, clean APIs, and turning complex ideas into scalable tools that deliver measurable user value.
+
+**Upgrade tip:** Add one quantified win (e.g., *"reduced load times by 40%"*) and your top 3 core skills.`;
+      }
+
+      // 7. Plans & SWOT
+      if (/swot/i.test(low)) {
+        return isAr
+          ? `### ▤ تحليل SWOT لتطبيق MARS AI
+
+| العنصر | التفاصيل الرئيسية |
+| --- | --- |
+| **نقاط القوة (Strengths)** | هوية بصرية مميزة، دعم كامل للعربية RTL، سرعة فورية، وربط مرن مع Gemini/OpenAI |
+| **نقاط الضعف (Weaknesses)** | الوضع المحلي محدود مقارنة بالنماذج السحابية الضخمة بدون مفتاح API |
+| **الفرص (Opportunities)** | نمو الطلب العربي على أدوات الذكاء الاصطناعي، إضافات الجوال، وتكامل الصوت والملفات |
+| **التهديدات (Threats)** | منافسة الشركات الكبرى وتكاليف واجهات الـ API عند التوسع |
+
+> **التوصية:** ركّز على تجربة عربية متقنة + سرعة الوصول + قوالب متخصصة لمجالات محددة (الطلاب، المطورين، صناع المحتوى).`
+          : `### ▤ SWOT Analysis — MARS AI
+
+| Factor | Key Points |
+| --- | --- |
+| **Strengths** | Distinct brand identity, bilingual RTL/LTR UX, instant local mode, flexible API hookup |
+| **Weaknesses** | Built-in local engine is lighter than cloud LLMs when no API key is configured |
+| **Opportunities** | Growing Arabic & global AI productivity demand, mobile wrappers, voice & file workflows |
+| **Threats** | Intense big-tech competition and API pricing changes at scale |
+
+> **Recommendation:** Double down on speed, specialist prompt templates, and seamless privacy-first UX.`;
+      }
+
+      if (/خطة|جدول|7 أيام|أسبوع|plan|roadmap|schedule/i.test(low) || mode === "analyst") {
+        return isAr
+          ? `### 📅 خطة عمل منظمة لمدة 7 أيام
+
+| اليوم | الهدف الرئيسي | التطبيق العملي |
+| --- | --- | --- |
+| **اليوم 1** | الأساسيات وفهم المفاهيم | قراءة مركزة (45 دقيقة) + تلخيص 5 نقاط رئيسية |
+| **اليوم 2** | هندسة الأوامر (Prompts) | تجربة 10 صياغات مختلفة وتحسين النتائج |
+| **اليوم 3** | أدوات الإنتاجية والكتابة | إنجاز بريد/مقال/خطة كاملة بمساعدة الذكاء الاصطناعي |
+| **اليوم 4** | التحليل والتفكير المنظم | بناء جدول مقارنة + تحليل SWOT لمشروع حقيقي |
+| **اليوم 5** | الجانب التقني والبرمجة | تنفيذ سكريبت أو صفحة ويب صغيرة مع اختبارها |
+| **اليوم 6** | مشروع تطبيقي مصغّر | دمج كل ما تعلمته في نموذج عملي واحد |
+| **اليوم 7** | المراجعة والنشر | توثيق الدروس المستفادة وتحديد خطة الشهر القادم |
+
+> هل تريد تخصيص هذه الخطة لهدف معين (مثل: Python، تسويق، أو إطلاق تطبيق)؟`
+          : `### 📅 Structured 7-Day Action Plan
+
+| Day | Focus | Deliverable |
+| --- | --- | --- |
+| **Day 1** | Core Fundamentals | 45-min deep read + 5 key takeaways |
+| **Day 2** | Prompt Engineering | Test & refine 10 prompt variations |
+| **Day 3** | Writing & Productivity | Complete 1 real email, brief, or article |
+| **Day 4** | Analysis & Structure | Create a comparison matrix & SWOT table |
+| **Day 5** | Hands-on Build | Ship a small script or interactive webpage |
+| **Day 6** | Mini Capstone | Combine workflow into one working prototype |
+| **Day 7** | Review & Iterate | Document wins & set next month's goal |
+
+> Want me to tailor this plan to a specific goal (e.g., Python, design, or launching a product)?`;
+      }
+
+      // 8. Mars planet facts
+      if (/مريخ|mars|فضاء|space|كوكب/i.test(low)) {
+        return isAr
+          ? `### 🔴 حقائق مدهشة عن كوكب المريخ
+
+1. **اليوم على المريخ** (يسمى Sol) طوله **24 ساعة و39 دقيقة** — قريب جداً من يوم الأرض!
+2. **أعلى بركان في المجموعة الشمسية** موجود على المريخ: **أوليمبوس مونس (Olympus Mons)** بارتفاع يقارب **22 كم** (ضعف ونصف ارتفاع جبل إيفرست!).
+3. **اللون الأحمر المميز** ناتج عن **أكسيد الحديد (الصدأ)** المنتشر في تربته.
+4. **الجاذبية** تعادل نحو **38%** فقط من جاذبية الأرض — لو وزنك 70 كجم على الأرض، سيكون حوالي **26.6 كجم** على المريخ.
+5. للمريخ **قمران صغيران**: **فوبوس (Phobos)** و **ديموس (Deimos)**.`
+          : `### 🔴 Amazing Facts About Mars
+
+1. **A Martian day (Sol)** lasts **24 hours and 39 minutes** — remarkably close to Earth.
+2. **Olympus Mons** is the tallest volcano in the Solar System at roughly **22 km** (~2.5× Mt. Everest).
+3. Mars gets its signature terracotta color from **iron oxide (rust)** covering its surface.
+4. **Gravity is ~38%** of Earth's — a 70 kg person weighs ~26.6 kg there.
+5. It has **two small moons**: **Phobos** and **Deimos**.`;
+      }
+
+      // 9. Follow-ups using context
+      if (/اشرح أكثر|فصل|أمثلة|اختصر|المزيد|more|explain|shorten|example/i.test(low) && chatHistory.length >= 2) {
+        const lastAi = [...chatHistory].reverse().find(m => m.role === "assistant");
+        if (lastAi) {
+          const snippet = lastAi.content.split("\n").filter(Boolean).slice(0, 3).join(" ").slice(0, 140);
+          return isAr
+            ? `بناءً على ردي السابق حول: *"${snippet}..."*\n\nإليك **3 خطوات عملية مباشرة للتوسع**:\n1. **حدد المخرج النهائي:** هل تريد كوداً، نصاً جاهزاً، أم جدولاً تنفيذياً؟\n2. **أضف القيود:** مثل المدة الزمنية، الجمهور المستهدف، أو لغة البرمجة.\n3. **اطلب المراجعة:** ألصق مسودتك أو أرفق ملفك وسأحسّنها لك خطوة بخطوة.`
+            : `Building on my previous note (*"${snippet}..."*), here are **3 concrete next steps**:\n1. **Pick the deliverable:** code, copy, or an execution table.\n2. **Add constraints:** timeline, target audience, or language/framework.\n3. **Iterate with real data:** paste a draft or attach a file for direct refinement.`;
+        }
+      }
+
+      // 10. Intelligent Structured Fallback
+      const topic = userText.trim().slice(0, 120);
+      return isAr
+        ? `استلمت سؤالك يا${namePrefix || " صديقي"} حول: **«${topic}»** ✦
+
+في **الوضع المحلي الذكي** حالياً، يمكنني مساعدتك فوراً بأفضل شكل عبر:
+- **إنشاء كود عملي:** اكتب كلمة *«اكتب كود»* متبوعة باللغة (Python / JS / HTML / SQL).
+- **كتابة وتحرير:** اكتب *«اكتب إيميل»* أو *«منشور»* أو *«سيرة ذاتية»*.
+- **تحليل وتخطيط:** اطلب *«خطة 7 أيام»* أو *«تحليل SWOT»*.
+- **حسابات دقيقة:** أرسل أي معادلة رياضية مباشرة (مثل \`18% من 4500\`).
+- **مراجعة ملفات:** استخدم زر **ملف** لإرفاق كود أو مستند نصي.
+
+> للحصول على إجابات حوارية مفتوحة بالكامل لأي سؤال معقد، افتح **الإعدادات ← المحرك و API** وأضف مفتاح **Gemini** أو **OpenAI**.`
+        : `Got your question${namePrefix}: **“${topic}”** ✦
+
+Right now in **Built-in Local Mode**, I can immediately help you with:
+- **Code generation:** Ask for Python, JavaScript, HTML/CSS, or SQL snippets.
+- **Writing:** Request an email, social post, or resume summary.
+- **Planning & Analysis:** Ask for a 7-day plan or SWOT table.
+- **Instant Math:** Send any expression like \`(250 * 1.15) + 480 / 6\`.
+- **File Review:** Use the **File** button to inspect code or text documents.
+
+> For open-ended reasoning on any complex topic, connect a **Gemini** or **OpenAI** API key inside **Settings → Engine & API**.`;
+    }
+
+    // --- Optional Live Cloud API Caller ---
+    async function callExternalApi(chat) {
+      const { provider, apiKey, apiModel, apiEndpoint, systemPrompt } = state.settings;
+      if (!apiKey.trim()) throw new Error("NO_KEY");
+      const modeHint = `Active mode: ${state.settings.mode}. Respond clearly in ${state.settings.lang === "ar" ? "Arabic" : "English"} unless asked otherwise.`;
+      const fullSystem = `${systemPrompt}\n${modeHint}`;
+
+      if (provider === "gemini") {
+        const model = apiModel.trim() || "gemini-2.5-flash";
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+        const contents = chat.messages.slice(-14).map(m => ({
+          role: m.role === "assistant" ? "model" : "user",
+          parts: [{ text: m.fullTextForApi || m.content }]
+        }));
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: fullSystem }] },
+            contents
+          })
+        });
+        if (!res.ok) {
+          const errTxt = await res.text().catch(() => "");
+          throw new Error(`Gemini HTTP ${res.status}: ${errTxt.slice(0, 120)}`);
+        }
+        const data = await res.json();
+        const out = data?.candidates?.[0]?.content?.parts?.map(p => p.text).join("") || "";
+        if (!out) throw new Error("Empty response from Gemini");
+        return out;
+      }
+
+      if (provider === "openai") {
+        const url = (apiEndpoint || "https://api.openai.com/v1/chat/completions").trim();
+        const model = apiModel.trim() || "gpt-4o-mini";
+        const messages = [
+          { role: "system", content: fullSystem },
+          ...chat.messages.slice(-14).map(m => ({ role: m.role, content: m.fullTextForApi || m.content }))
+        ];
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${apiKey.trim()}`
+          },
+          body: JSON.stringify({ model, messages })
+        });
+        if (!res.ok) {
+          const errTxt = await res.text().catch(() => "");
+          throw new Error(`API HTTP ${res.status}: ${errTxt.slice(0, 120)}`);
+        }
+        const data = await res.json();
+        const out = data?.choices?.[0]?.message?.content || "";
+        if (!out) throw new Error("Empty response from API");
+        return out;
+      }
+
+      throw new Error("LOCAL");
+    }
+
+    // --- UI Rendering ---
+    function applyBrandLogos() {
+      document.querySelectorAll(".mars-logo-img").forEach(img => {
+        img.src = MARS_LOGO_DATA_URI;
+      });
+    }
+
+    function applyTranslations() {
+      const tr = t();
+      document.documentElement.lang = state.settings.lang;
+      document.documentElement.dir = state.settings.lang === "ar" ? "rtl" : "ltr";
+
+      document.getElementById("brandSub").textContent = tr.brandSub;
+      document.getElementById("langToggleBtn").textContent = state.settings.lang === "ar" ? "EN" : "ع";
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (typeof tr[k] === "string") el.textContent = tr[k];
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const k = el.getAttribute("data-i18n-placeholder");
+        if (typeof tr[k] === "string") el.placeholder = tr[k];
+      });
+      document.querySelectorAll("[data-i18n-title]").forEach(el => {
+        const k = el.getAttribute("data-i18n-title");
+        if (typeof tr[k] === "string") el.title = tr[k];
+      });
+
+      const dot = document.getElementById("engineDot");
+      const label = document.getElementById("engineStatusLabel");
+      const hint = document.getElementById("composerHint");
+      const installLbl = document.getElementById("installAppLabel");
+      if (installLbl) installLbl.textContent = state.settings.lang === "ar" ? "تثبيت التطبيق" : "Install App";
+
+      if (!navigator.onLine) {
+        dot.style.background = "#f59b42";
+        label.textContent = state.settings.lang === "ar" ? "وضع عدم الاتصال (محلي)" : "Offline (Local AI)";
+        hint.textContent = tr.composerHintLocal;
+      } else if (serverInfo.available && serverInfo.serverConfigured && state.settings.provider === "local") {
+        const pname = serverInfo.provider === "gemini" ? "Gemini" : "OpenAI";
+        dot.style.background = "#22c55e";
+        label.textContent = state.settings.lang === "ar" ? `خادم MARS · ${pname}` : `Server · ${pname}`;
+        hint.textContent = tr.composerHintApi(pname);
+      } else if (state.settings.provider !== "local" && state.settings.apiKey.trim()) {
+        const pname = state.settings.provider === "gemini" ? "Gemini" : "OpenAI";
+        dot.style.background = "#22c55e";
+        label.textContent = `${pname} API`;
+        hint.textContent = tr.composerHintApi(pname);
+      } else if (serverInfo.available) {
+        dot.style.background = "#38c6e8";
+        label.textContent = state.settings.lang === "ar" ? "خادم MARS · محلي" : "Server · Local AI";
+        hint.textContent = tr.composerHintLocal;
+      } else {
+        dot.style.background = "#38c6e8";
+        label.textContent = tr.engineLocal;
+        hint.textContent = tr.composerHintLocal;
+      }
+
+      // Sidebar transform on mobile respects RTL/LTR
+      updateSidebarMobileTransform(false);
+    }
+
+    function renderModes() {
+      const tr = t();
+      const wrap = document.getElementById("modesList");
+      wrap.innerHTML = tr.modes.map(m => {
+        const active = state.settings.mode === m.id;
+        return `<button type="button" data-mode="${m.id}"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer transition-colors ${active ? "mode-pill-active font-semibold" : "border-[var(--border)] bg-[var(--card)]/50 text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}">
+          <span class="text-[#e85d2a] font-mono text-xs">${m.icon}</span>
+          <span class="truncate">${escapeHtml(m.label)}</span>
+        </button>`;
+      }).join("");
+
+      const activeObj = tr.modes.find(m => m.id === state.settings.mode) || tr.modes[0];
+      document.getElementById("activeModeChip").innerHTML = `<span class="text-[#e85d2a]">${activeObj.icon}</span><span>${escapeHtml(activeObj.label)}</span>`;
+
+      wrap.querySelectorAll("[data-mode]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.settings.mode = btn.dataset.mode;
+          saveState();
+          renderModes();
+        });
+      });
+    }
+
+    function renderChatsList() {
+      const q = document.getElementById("searchChatsInput").value.trim().toLowerCase();
+      const list = document.getElementById("chatsList");
+      const filtered = state.chats.filter(c =>
+        !q || c.title.toLowerCase().includes(q) || c.messages.some(m => m.content.toLowerCase().includes(q))
+      );
+      document.getElementById("chatCountBadge").textContent = String(state.chats.length);
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] text-center py-4">${escapeHtml(t().noChats)}</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(c => {
+        const active = c.id === state.activeChatId;
+        return `<div data-chat-id="${c.id}"
+          class="group flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-lg border cursor-pointer transition-colors ${active ? "chat-item-active text-[var(--foreground)]" : "border-transparent hover:bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}">
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <svg class="w-3.5 h-3.5 shrink-0 ${active ? "text-[#e85d2a]" : "opacity-60"}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span class="text-xs truncate ${active ? "font-semibold" : ""}">${escapeHtml(c.title)}</span>
+          </div>
+          <button type="button" data-del-chat="${c.id}" title="${escapeHtml(t().delete)}"
+            class="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-[#ef4444]/15 hover:text-[#ef4444] transition-opacity cursor-pointer">
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>`;
+      }).join("");
+
+      list.querySelectorAll("[data-chat-id]").forEach(el => {
+        el.addEventListener("click", (e) => {
+          if (e.target.closest("[data-del-chat]")) return;
+          state.activeChatId = el.dataset.chatId;
+          saveState();
+          renderChatsList();
+          renderMessages();
+          closeSidebar();
+        });
+      });
+
+      list.querySelectorAll("[data-del-chat]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.delChat;
+          if (!confirm(t().confirmDeleteChat)) return;
+          state.chats = state.chats.filter(c => c.id !== id);
+          if (!state.chats.length) {
+            const nid = uid();
+            state.chats.push({ id: nid, title: t().newChat, createdAt: Date.now(), updatedAt: Date.now(), messages: [] });
+            state.activeChatId = nid;
+          } else if (state.activeChatId === id) {
+            state.activeChatId = state.chats[0].id;
+          }
+          saveState();
+          renderChatsList();
+          renderMessages();
+        });
+      });
+    }
+
+    function renderMessages(streamingIndex = -1, streamingText = "") {
+      const chat = getActiveChat();
+      const tr = t();
+      document.getElementById("chatHeaderTitle").textContent = chat.messages.length ? chat.title : "MARS AI";
+      const container = document.getElementById("messagesContainer");
+
+      if (!chat.messages.length) {
+        container.innerHTML = `
+          <div class="flex flex-col items-center justify-center text-center pt-6 sm:pt-12 pb-6 px-2">
+            <div class="mars-hero-glow mars-float mb-6">
+              <div class="relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-3xl mars-logo-frame overflow-hidden flex items-center justify-center">
+                <img class="mars-logo-img w-full h-full object-cover" alt="MARS AI" />
+              </div>
+            </div>
+
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+              ${escapeHtml(tr.heroTitle)} <span class="text-[var(--foreground)]">MARS</span> <span class="text-[#e85d2a]">AI</span>
+            </h2>
+            <p class="text-sm text-[var(--muted-foreground)] max-w-md mb-7 leading-relaxed">
+              ${escapeHtml(tr.heroSubtitle)}
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-2xl text-start">
+              ${tr.starters.map((s, idx) => `
+                <button type="button" data-starter="${idx}" class="starter-card rounded-2xl p-3.5 flex items-start gap-3 cursor-pointer text-start">
+                  <span class="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center text-sm font-bold"
+                    style="background: rgba(232,93,42,0.12); color: #f59b42;">${s.icon}</span>
+                  <div class="min-w-0">
+                    <div class="font-semibold text-sm text-[var(--foreground)]">${escapeHtml(s.title)}</div>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${escapeHtml(s.sub)}</div>
+                  </div>
+                </button>
+              `).join("")}
+            </div>
+          </div>`;
+        applyBrandLogos();
+        container.querySelectorAll("[data-starter]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const p = tr.starters[Number(btn.dataset.starter)].prompt;
+            document.getElementById("promptInput").value = p;
+            sendMessage();
+          });
+        });
+        return;
+      }
+
+      container.innerHTML = `<div class="space-y-5">` + chat.messages.map((m, idx) => {
+        if (m.role === "user") {
+          const attChips = (m.attachments || []).map(a =>
+            `<span class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">
+              ${a.isImage ? "🖼️" : "📄"} ${escapeHtml(a.name)}
+            </span>`
+          ).join("");
+          return `
+            <div class="flex justify-end group">
+              <div class="max-w-[88%] sm:max-w-[78%] space-y-1.5">
+                <div class="user-bubble rounded-2xl rounded-se-sm px-4 py-2.5 text-sm whitespace-pre-wrap break-words">${escapeHtml(m.content)}</div>
+                ${attChips ? `<div class="flex flex-wrap justify-end gap-1">${attChips}</div>` : ""}
+                <div class="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button type="button" data-copy-msg="${idx}" class="text-xs px-2 py-0.5 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] cursor-pointer">${escapeHtml(tr.copy)}</button>
+                </div>
+              </div>
+            </div>`;
+        }
+
+        const isStreamingThis = idx === streamingIndex;
+        const bodyContent = isStreamingThis
+          ? (streamingText ? renderMarkdown(streamingText) + '<span class="mars-cursor"></span>' : `<div class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]"><div class="mars-dot-loader flex gap-1"><span></span><span></span><span></span></div><span>${escapeHtml(tr.thinking)}</span></div>`)
+          : renderMarkdown(m.content);
+
+        return `
+          <div class="flex items-start gap-3 group">
+            <div class="w-8 h-8 rounded-xl mars-logo-frame overflow-hidden shrink-0 mt-0.5">
+              <img class="mars-logo-img w-full h-full object-cover" alt="MARS AI" />
+            </div>
+            <div class="min-w-0 flex-1 space-y-1.5">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="font-bold">MARS <span class="text-[#e85d2a]">AI</span></span>
+                ${m.engineLabel ? `<span class="text-[var(--muted-foreground)] px-1.5 py-0.2 rounded bg-[var(--card)] border border-[var(--border)]">${escapeHtml(m.engineLabel)}</span>` : ""}
+              </div>
+              <div class="md-content text-sm leading-relaxed text-[var(--foreground)]">${bodyContent}</div>
+              ${!isStreamingThis ? `
+                <div class="flex items-center gap-1 pt-1">
+                  <button type="button" data-copy-msg="${idx}" class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] cursor-pointer transition-colors">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    <span>${escapeHtml(tr.copy)}</span>
+                  </button>
+                  <button type="button" data-regen-msg="${idx}" class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] cursor-pointer transition-colors">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                    <span>${escapeHtml(tr.regenerate)}</span>
+                  </button>
+                  <button type="button" data-like-msg="${idx}" class="p-1 rounded-lg cursor-pointer transition-colors ${m.reaction === "up" ? "text-[#22c55e] bg-[#22c55e]/10" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)]"}" aria-label="Like">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+                  </button>
+                </div>` : ""}
+            </div>
+          </div>`;
+      }).join("") + `</div>`;
+
+      applyBrandLogos();
+      bindMessageActions(container);
+      scrollToBottom();
+    }
+
+    function bindMessageActions(container) {
+      container.querySelectorAll("[data-copy-code]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const codeEl = btn.closest(".code-block-wrap").querySelector("code");
+          copyText(codeEl.textContent, btn);
+        });
+      });
+      container.querySelectorAll("[data-copy-msg]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const msg = getActiveChat().messages[Number(btn.dataset.copyMsg)];
+          if (msg) copyText(msg.content);
+        });
+      });
+      container.querySelectorAll("[data-regen-msg]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (isGenerating) return;
+          const chat = getActiveChat();
+          const idx = Number(btn.dataset.regenMsg);
+          const prevUser = chat.messages.slice(0, idx).reverse().find(m => m.role === "user");
+          if (!prevUser) return;
+          chat.messages = chat.messages.slice(0, idx);
+          saveState();
+          generateReplyFor(prevUser.content, prevUser.attachments || []);
+        });
+      });
+      container.querySelectorAll("[data-like-msg]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const msg = getActiveChat().messages[Number(btn.dataset.likeMsg)];
+          if (!msg) return;
+          msg.reaction = msg.reaction === "up" ? null : "up";
+          saveState();
+          renderMessages();
+        });
+      });
+    }
+
+    function copyText(text, btn) {
+      const done = () => {
+        showToast(t().copied);
+        if (btn) {
+          const prev = btn.textContent;
+          btn.textContent = t().copied;
+          setTimeout(() => { btn.textContent = prev; }, 1400);
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      ta.remove();
+      cb();
+    }
+
+    function scrollToBottom() {
+      const vp = document.getElementById("messagesViewport");
+      vp.scrollTop = vp.scrollHeight;
+    }
+
+    // --- Sending & Streaming ---
+    async function sendMessage() {
+      if (isGenerating) return;
+      const input = document.getElementById("promptInput");
+      const text = input.value.trim();
+      if (!text && !pendingAttachments.length) return;
+
+      const chat = getActiveChat();
+      const atts = [...pendingAttachments];
+      pendingAttachments = [];
+      renderAttachments();
+
+      const apiText = atts.length
+        ? `${text}\n\n[Attachments]:\n` + atts.map(a => a.isImage ? `(Image: ${a.name})` : `--- ${a.name} ---\n${a.content.slice(0, 4000)}`).join("\n\n")
+        : text;
+
+      chat.messages.push({
+        id: uid(),
+        role: "user",
+        content: text || atts.map(a => a.name).join(", "),
+        fullTextForApi: apiText,
+        attachments: atts.map(a => ({ name: a.name, isImage: a.isImage, sizeLabel: a.sizeLabel, content: a.isImage ? "" : a.content.slice(0, 4000) })),
+        ts: Date.now()
+      });
+
+      if (chat.messages.filter(m => m.role === "user").length === 1) {
+        chat.title = (text || atts[0]?.name || t().newChat).slice(0, 38);
+      }
+      chat.updatedAt = Date.now();
+      input.value = "";
+      autoResizeTextarea();
+      saveState();
+      renderChatsList();
+      await generateReplyFor(text, atts);
+    }
+
+    async function generateReplyFor(userText, attachments) {
+      const chat = getActiveChat();
+      isGenerating = true;
+      cancelStreamFlag = false;
+      toggleGeneratingUI(true);
+
+      const placeholderIdx = chat.messages.length;
+      chat.messages.push({
+        id: uid(),
+        role: "assistant",
+        content: "",
+        engineLabel: state.settings.modelTier.toUpperCase(),
+        ts: Date.now()
+      });
+      renderMessages(placeholderIdx, "");
+
+      let replyText = "";
+      const hasClientKey = state.settings.provider !== "local" && state.settings.apiKey.trim();
+      const useServerProxy = serverInfo.available && navigator.onLine && (serverInfo.serverConfigured || hasClientKey);
+      let engineBadge = "Local AI";
+
+      if (useServerProxy) {
+        try {
+          const data = await callServerChat({ messages: chat.messages.slice(0, placeholderIdx) });
+          replyText = data.reply;
+          engineBadge = data.provider === "gemini" ? `Gemini (${data.model || "API"})` : `OpenAI (${data.model || "API"})`;
+        } catch (err) {
+          engineBadge = "Local Fallback";
+          const localAns = generateLocalResponse(userText, attachments, chat.messages.slice(0, placeholderIdx));
+          const warn = state.settings.lang === "ar"
+            ? `> ⚠️ تعذّر الاتصال بالخادم/API (${err.message}). تم التبديل تلقائياً إلى **المحرك المحلي الذكي**:\n\n`
+            : `> ⚠️ Server/API call failed (${err.message}). Switched automatically to **Built-in Local AI**:\n\n`;
+          replyText = warn + localAns;
+        }
+      } else if (hasClientKey && navigator.onLine) {
+        try {
+          replyText = await callExternalApi({ messages: chat.messages.slice(0, placeholderIdx) });
+          engineBadge = state.settings.provider === "gemini" ? "Gemini API" : "OpenAI API";
+        } catch (err) {
+          engineBadge = "Local Fallback";
+          const localAns = generateLocalResponse(userText, attachments, chat.messages.slice(0, placeholderIdx));
+          const warn = state.settings.lang === "ar"
+            ? `> ⚠️ تعذّر الاتصال بـ API (${err.message}). تم التبديل تلقائياً إلى **المحرك المحلي الذكي**:\n\n`
+            : `> ⚠️ API connection failed (${err.message}). Switched automatically to **Built-in Local AI**:\n\n`;
+          replyText = warn + localAns;
+        }
+      } else {
+        await new Promise(r => setTimeout(r, 260));
+        replyText = generateLocalResponse(userText, attachments, chat.messages.slice(0, placeholderIdx));
+      }
+
+      chat.messages[placeholderIdx].engineLabel = engineBadge;
+
+      // Smooth streaming typewriter
+      if (state.settings.typingEffect) {
+        let pos = 0;
+        const step = Math.max(4, Math.ceil(replyText.length / 70));
+        while (pos < replyText.length && !cancelStreamFlag) {
+          pos = Math.min(replyText.length, pos + step);
+          renderMessages(placeholderIdx, replyText.slice(0, pos));
+          await new Promise(r => setTimeout(r, 18));
+        }
+        chat.messages[placeholderIdx].content = cancelStreamFlag ? replyText.slice(0, pos) : replyText;
+      } else {
+        chat.messages[placeholderIdx].content = replyText;
+      }
+
+      chat.updatedAt = Date.now();
+      isGenerating = false;
+      toggleGeneratingUI(false);
+      saveState();
+      renderMessages();
+      renderChatsList();
+    }
+
+    function toggleGeneratingUI(busy) {
+      document.getElementById("sendBtn").classList.toggle("hidden", busy);
+      const stopBtn = document.getElementById("stopBtn");
+      stopBtn.classList.toggle("hidden", !busy);
+      stopBtn.classList.toggle("inline-flex", busy);
+    }
+
+    // --- Attachments ---
+    function formatBytes(b) {
+      if (b < 1024) return b + " B";
+      if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";
+      return (b / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    function renderAttachments() {
+      const bar = document.getElementById("attachmentsBar");
+      if (!pendingAttachments.length) {
+        bar.classList.add("hidden");
+        bar.classList.remove("flex");
+        bar.innerHTML = "";
+        return;
+      }
+      bar.classList.remove("hidden");
+      bar.classList.add("flex");
+      bar.innerHTML = pendingAttachments.map((a, i) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs">
+          <span>${a.isImage ? "🖼️" : "📄"}</span>
+          <span class="max-w-[140px] truncate">${escapeHtml(a.name)}</span>
+          <span class="text-[var(--muted-foreground)]">${a.sizeLabel}</span>
+          <button type="button" data-rm-att="${i}" class="hover:text-[#ef4444] cursor-pointer">×</button>
+        </span>`).join("");
+      bar.querySelectorAll("[data-rm-att]").forEach(b => {
+        b.addEventListener("click", () => {
+          pendingAttachments.splice(Number(b.dataset.rmAtt), 1);
+          renderAttachments();
+        });
+      });
+    }
+
+    // --- Sidebar Mobile Control ---
+    function updateSidebarMobileTransform(open) {
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("sidebarBackdrop");
+      const isRtl = document.documentElement.dir === "rtl";
+      if (open) {
+        sb.classList.remove("-translate-x-full", "translate-x-full");
+        sb.classList.add("translate-x-0");
+        bd.classList.remove("hidden");
+      } else {
+        sb.classList.remove("translate-x-0");
+        sb.classList.remove("-translate-x-full", "translate-x-full");
+        sb.classList.add(isRtl ? "translate-x-full" : "-translate-x-full");
+        bd.classList.add("hidden");
+      }
+    }
+    function openSidebar() { updateSidebarMobileTransform(true); }
+    function closeSidebar() { updateSidebarMobileTransform(false); }
+
+    // --- Auto-resize composer ---
+    function autoResizeTextarea() {
+      const ta = document.getElementById("promptInput");
+      ta.style.height = "auto";
+      ta.style.height = Math.min(ta.scrollHeight, 160) + "px";
+      const cc = document.getElementById("charCount");
+      cc.textContent = ta.value.length > 0 ? `${ta.value.length}` : "";
+    }
+
+    // --- Modals ---
+    function openSettings() {
+      document.getElementById("providerSelect").value = state.settings.provider;
+      document.getElementById("apiKeyInput").value = state.settings.apiKey;
+      document.getElementById("apiModelInput").value = state.settings.apiModel;
+      document.getElementById("apiEndpointInput").value = state.settings.apiEndpoint;
+      document.getElementById("userNameInput").value = state.settings.userName;
+      document.getElementById("systemPromptInput").value = state.settings.systemPrompt;
+      document.getElementById("typingEffectToggle").checked = Boolean(state.settings.typingEffect);
+      document.getElementById("testApiResult").textContent = "";
+      syncProviderFields();
+      document.getElementById("settingsModal").classList.remove("hidden");
+    }
+
+    function syncProviderFields() {
+      const p = document.getElementById("providerSelect").value;
+      document.getElementById("apiFieldsWrap").classList.toggle("hidden", p === "local");
+      document.getElementById("openaiEndpointWrap").classList.toggle("hidden", p !== "openai");
+      if (p === "gemini" && !document.getElementById("apiModelInput").value.includes("gemini")) {
+        document.getElementById("apiModelInput").value = "gemini-2.5-flash";
+      } else if (p === "openai" && document.getElementById("apiModelInput").value.includes("gemini")) {
+        document.getElementById("apiModelInput").value = "gpt-4o-mini";
+      }
+    }
+
+    function openTemplates() {
+      const grid = document.getElementById("templatesGrid");
+      grid.innerHTML = t().templates.map((tpl, i) => `
+        <button type="button" data-tpl="${i}" class="starter-card rounded-xl p-3 text-start cursor-pointer">
+          <div class="text-xs font-semibold text-[#f59b42] mb-1">${escapeHtml(tpl.cat)}</div>
+          <div class="font-semibold text-sm text-[var(--foreground)]">${escapeHtml(tpl.title)}</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1 line-clamp-2">${escapeHtml(tpl.prompt)}</div>
+        </button>`).join("");
+      grid.querySelectorAll("[data-tpl]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const p = t().templates[Number(btn.dataset.tpl)].prompt;
+          document.getElementById("templatesModal").classList.add("hidden");
+          document.getElementById("promptInput").value = p;
+          autoResizeTextarea();
+          document.getElementById("promptInput").focus();
+        });
+      });
+      document.getElementById("templatesModal").classList.remove("hidden");
+    }
+
+    function downloadFile(filename, content, type = "text/plain;charset=utf-8") {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // --- Event Listeners ---
+    document.getElementById("newChatBtn").addEventListener("click", () => {
+      const nid = uid();
+      state.chats.unshift({ id: nid, title: t().newChat, createdAt: Date.now(), updatedAt: Date.now(), messages: [] });
+      state.activeChatId = nid;
+      saveState();
+      renderChatsList();
+      renderMessages();
+      closeSidebar();
+      document.getElementById("promptInput").focus();
+    });
+
+    document.getElementById("searchChatsInput").addEventListener("input", renderChatsList);
+    document.getElementById("openSidebarBtn").addEventListener("click", openSidebar);
+    document.getElementById("closeSidebarBtn").addEventListener("click", closeSidebar);
+    document.getElementById("sidebarBackdrop").addEventListener("click", closeSidebar);
+
+    document.getElementById("modelSelect").addEventListener("change", (e) => {
+      state.settings.modelTier = e.target.value;
+      saveState();
+      showToast(e.target.options[e.target.selectedIndex].text);
+    });
+
+    document.getElementById("langToggleBtn").addEventListener("click", () => {
+      state.settings.lang = state.settings.lang === "ar" ? "en" : "ar";
+      saveState();
+      applyTranslations();
+      renderModes();
+      renderChatsList();
+      renderMessages();
+    });
+
+    document.getElementById("clearCurrentChatBtn").addEventListener("click", () => {
+      const chat = getActiveChat();
+      if (!chat.messages.length) return;
+      chat.messages = [];
+      chat.title = t().newChat;
+      saveState();
+      renderChatsList();
+      renderMessages();
+      showToast(t().clearedToast);
+    });
+
+    document.getElementById("sendBtn").addEventListener("click", sendMessage);
+    document.getElementById("stopBtn").addEventListener("click", () => { cancelStreamFlag = true; });
+
+    document.getElementById("promptInput").addEventListener("input", autoResizeTextarea);
+    document.getElementById("promptInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    document.getElementById("attachFileBtn").addEventListener("click", () => document.getElementById("fileInput").click());
+    document.getElementById("fileInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const f of files.slice(0, 4)) {
+        const isImage = f.type.startsWith("image/");
+        let content = "";
+        if (!isImage) {
+          content = await f.text().catch(() => "");
+        }
+        pendingAttachments.push({ name: f.name, isImage, sizeLabel: formatBytes(f.size), content });
+        showToast(t().fileAdded(f.name));
+      }
+      e.target.value = "";
+      renderAttachments();
+    });
+
+    document.getElementById("voiceBtn").addEventListener("click", () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast(t().voiceUnsupported); return; }
+      if (isRecording && recognition) { recognition.stop(); return; }
+      recognition = new SR();
+      recognition.lang = state.settings.lang === "ar" ? "ar-EG" : "en-US";
+      recognition.interimResults = false;
+      recognition.onstart = () => {
+        isRecording = true;
+        document.getElementById("voiceBtn").classList.add("text-[#ef4444]");
+        showToast(t().voiceListening);
+      };
+      recognition.onresult = (ev) => {
+        const transcript = ev.results?.[0]?.[0]?.transcript || "";
+        const inp = document.getElementById("promptInput");
+        inp.value = (inp.value ? inp.value + " " : "") + transcript;
+        autoResizeTextarea();
+      };
+      recognition.onerror = () => {};
+      recognition.onend = () => {
+        isRecording = false;
+        document.getElementById("voiceBtn").classList.remove("text-[#ef4444]");
+      };
+      try { recognition.start(); } catch (_) {}
+    });
+
+    document.getElementById("exportChatBtn").addEventListener("click", () => {
+      const chat = getActiveChat();
+      const md = `# ${chat.title}\n\n` + chat.messages.map(m =>
+        `### ${m.role === "user" ? (state.settings.lang === "ar" ? "أنت" : "You") : "MARS AI"}\n\n${m.content}\n`
+      ).join("\n---\n\n");
+      downloadFile(`mars-ai-${chat.id}.md`, md, "text/markdown;charset=utf-8");
+      showToast(t().exportedToast);
+    });
+
+    // Settings Modal Wiring
+    document.getElementById("openSettingsBtn").addEventListener("click", openSettings);
+    document.getElementById("engineStatusBtn").addEventListener("click", openSettings);
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => document.getElementById("settingsModal").classList.add("hidden"));
+    document.getElementById("cancelSettingsBtn").addEventListener("click", () => document.getElementById("settingsModal").classList.add("hidden"));
+    document.getElementById("providerSelect").addEventListener("change", syncProviderFields);
+
+    document.querySelectorAll(".settings-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.tab;
+        document.querySelectorAll(".settings-tab").forEach(tb => {
+          const active = tb.dataset.tab === target;
+          tb.classList.toggle("border-[#e85d2a]", active);
+          tb.classList.toggle("text-[var(--foreground)]", active);
+          tb.classList.toggle("border-transparent", !active);
+          tb.classList.toggle("text-[var(--muted-foreground)]", !active);
+        });
+        ["engine", "persona", "data"].forEach(id => {
+          document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== target);
+        });
+      });
+    });
+
+    document.getElementById("testApiBtn").addEventListener("click", async () => {
+      const out = document.getElementById("testApiResult");
+      const prev = { ...state.settings };
+      state.settings.provider = document.getElementById("providerSelect").value;
+      state.settings.apiKey = document.getElementById("apiKeyInput").value;
+      state.settings.apiModel = document.getElementById("apiModelInput").value;
+      state.settings.apiEndpoint = document.getElementById("apiEndpointInput").value;
+      out.textContent = "…";
+      try {
+        await callExternalApi({ messages: [{ role: "user", content: "Reply with: OK" }] });
+        out.style.color = "#22c55e";
+        out.textContent = state.settings.lang === "ar" ? "✓ الاتصال ناجح!" : "✓ Connected!";
+      } catch (e) {
+        out.style.color = "#ef4444";
+        out.textContent = e.message.slice(0, 48);
+      } finally {
+        state.settings = prev;
+      }
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      state.settings.provider = document.getElementById("providerSelect").value;
+      state.settings.apiKey = document.getElementById("apiKeyInput").value.trim();
+      state.settings.apiModel = document.getElementById("apiModelInput").value.trim();
+      state.settings.apiEndpoint = document.getElementById("apiEndpointInput").value.trim();
+      state.settings.userName = document.getElementById("userNameInput").value.trim();
+      state.settings.systemPrompt = document.getElementById("systemPromptInput").value.trim() || defaultSettings.systemPrompt;
+      state.settings.typingEffect = document.getElementById("typingEffectToggle").checked;
+      saveState();
+      applyTranslations();
+      document.getElementById("settingsModal").classList.add("hidden");
+      showToast(t().savedToast);
+    });
+
+    document.getElementById("exportAllJsonBtn").addEventListener("click", () => {
+      downloadFile("mars-ai-backup.json", JSON.stringify({ exportedAt: new Date().toISOString(), chats: state.chats }, null, 2), "application/json");
+      showToast(t().exportedToast);
+    });
+
+    document.getElementById("clearAllDataBtn").addEventListener("click", () => {
+      if (!confirm(t().confirmClearAll)) return;
+      localStorage.removeItem(STORAGE_KEY);
+      if (serverInfo.available && isHttpServed()) {
+        fetch("/api/chats/reset", { method: "POST" }).catch(() => {});
+      }
+      state = loadState();
+      applyTranslations();
+      renderModes();
+      renderChatsList();
+      renderMessages();
+      document.getElementById("settingsModal").classList.add("hidden");
+      showToast(t().clearedToast);
+    });
+
+    // Templates Modal
+    document.getElementById("openTemplatesTopBtn").addEventListener("click", openTemplates);
+    document.getElementById("closeTemplatesBtn").addEventListener("click", () => document.getElementById("templatesModal").classList.add("hidden"));
+
+    // Escape closes modals
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.getElementById("settingsModal").classList.add("hidden");
+        document.getElementById("templatesModal").classList.add("hidden");
+        closeSidebar();
+      }
+    });
+
+    // Close modals on backdrop click
+    ["settingsModal", "templatesModal"].forEach(id => {
+      document.getElementById(id).addEventListener("click", (e) => {
+        if (e.target.id === id) e.target.classList.add("hidden");
+      });
+    });
+
+    // PWA Install Prompt
+    const installAppBtn = document.getElementById("installAppBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      installAppBtn.classList.remove("hidden");
+      installAppBtn.classList.add("flex");
+    });
+    installAppBtn.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch (_) {}
+      deferredInstallPrompt = null;
+      installAppBtn.classList.add("hidden");
+      installAppBtn.classList.remove("flex");
+    });
+    window.addEventListener("appinstalled", () => {
+      installAppBtn.classList.add("hidden");
+      installAppBtn.classList.remove("flex");
+      showToast(state.settings.lang === "ar" ? "تم تثبيت MARS AI!" : "MARS AI installed!");
+    });
+
+    // Online / Offline status updates
+    window.addEventListener("online", () => {
+      applyTranslations();
+      showToast(state.settings.lang === "ar" ? "عاد الاتصال بالإنترنت" : "Back online");
+      initServerConnection();
+    });
+    window.addEventListener("offline", () => {
+      applyTranslations();
+      showToast(state.settings.lang === "ar" ? "أنت الآن في وضع عدم الاتصال" : "You are offline (Local AI active)");
+    });
+
+    // --- Boot ---
+    const urlParams = new URLSearchParams(location.search);
+    if (urlParams.get("mode") && ["general", "coder", "writer", "translator", "analyst"].includes(urlParams.get("mode"))) {
+      state.settings.mode = urlParams.get("mode");
+    }
+    if (urlParams.get("action") === "new") {
+      const nid = uid();
+      state.chats.unshift({ id: nid, title: t().newChat, createdAt: Date.now(), updatedAt: Date.now(), messages: [] });
+      state.activeChatId = nid;
+    }
+
+    document.getElementById("modelSelect").value = state.settings.modelTier || "mars-core";
+    applyBrandLogos();
+    applyTranslations();
+    renderModes();
+    renderChatsList();
+    renderMessages();
+    initServerConnection();
+
+    // Register Service Worker for offline PWA support
+    if ("serviceWorker" in navigator && isHttpServed()) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
