@@ -12,3 +12,10 @@ Dockerfile
 render.yaml
 fly.toml
 railway.json
+vercel.json
+netlify.toml
+Procfile
+heroku.yml
+app.json
+api/
+netlify/

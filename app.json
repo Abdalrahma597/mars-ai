@@ -1,0 +1,30 @@
+{
+  "name": "MARS AI",
+  "description": "Bilingual Arabic/English AI assistant with built-in local engine, optional Gemini/OpenAI proxy, and installable PWA.",
+  "keywords": ["ai", "chatbot", "pwa", "arabic", "gemini", "openai", "nodejs"],
+  "stack": "heroku-24",
+  "env": {
+    "AI_PROVIDER": {
+      "description": "AI provider mode: auto | gemini | openai | local",
+      "value": "auto"
+    },
+    "GEMINI_API_KEY": {
+      "description": "Optional Google Gemini API key",
+      "required": false
+    },
+    "GEMINI_MODEL": {
+      "description": "Gemini model name",
+      "value": "gemini-2.5-flash",
+      "required": false
+    },
+    "OPENAI_API_KEY": {
+      "description": "Optional OpenAI or OpenAI-compatible API key",
+      "required": false
+    },
+    "OPENAI_MODEL": {
+      "description": "OpenAI model name",
+      "value": "gpt-4o-mini",
+      "required": false
+    }
+  }
+}

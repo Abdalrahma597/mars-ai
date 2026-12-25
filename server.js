@@ -55,7 +55,11 @@ const MIME_TYPES = {
   ".txt": "text/plain; charset=utf-8"
 };
 
-const BLOCKED_STATIC_PREFIXES = ["/data/", "/.env", "/server.js", "/package.json", "/package-lock.json", "/.git"];
+const BLOCKED_STATIC_PREFIXES = [
+  "/data/", "/.env", "/server.js", "/package.json", "/package-lock.json", "/.git",
+  "/api/", "/netlify/", "/vercel.json", "/netlify.toml", "/dockerfile", "/docker-compose.yml",
+  "/render.yaml", "/fly.toml", "/railway.json", "/procfile", "/heroku.yml", "/app.json"
+];
 
 function getServerAiConfig() {
   const configuredProvider = (process.env.AI_PROVIDER || "").trim().toLowerCase();

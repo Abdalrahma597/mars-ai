@@ -1,3 +1,13 @@
+---
+title: MARS AI
+emoji: 🚀
+colorFrom: red
+colorTo: blue
+sdk: docker
+app_port: 8080
+short_description: Bilingual Arabic/English AI assistant & PWA
+---
+
 # MARS AI — مساعد الذكاء الاصطناعي (Backend + PWA)
 
 تطبيق ذكاء اصطناعي تفاعلي متكامل بهوية **MARS AI**، بواجهة عربية RTL (مع دعم الإنجليزية LTR)، وخادم **Node.js** بدون أي مكتبات خارجية، ودعم **PWA** كامل للتثبيت على الهاتف والكمبيوتر والعمل دون اتصال.
@@ -80,3 +90,7 @@ docker run -d --name mars-ai -p 8080:8080 \
   fly deploy
   ```
 - **Railway** ([railway.json](railway.json)): اربط المستودع وسيبني تلقائياً من `Dockerfile` مع فحص صحة على `/api/health`، وأضف المتغيرات المطلوبة من تبويب **Variables**. (لحفظ `/app/data` بشكل دائم أضف Volume في لوحة Railway.)
+- **Vercel** ([vercel.json](vercel.json) + `api/`): استورد المستودع مباشرة إلى Vercel (بدون أوامر بناء) وأضف `GEMINI_API_KEY` أو `OPENAI_API_KEY` في Environment Variables. *(على الاستضافات serverless تُحفظ المحادثات في `localStorage` داخل المتصفح.)*
+- **Netlify** ([netlify.toml](netlify.toml) + `netlify/functions/`): اربط المستودع بـ Netlify مع إعداد المتغيرات في **Site configuration → Environment variables**.
+- **Hugging Face Spaces**: يدعم المستودع النشر المباشر كـ **Docker Space** عبر ترويسة YAML أعلى هذا الملف (`sdk: docker` و`app_port: 8080`). أضف `GEMINI_API_KEY` أو `OPENAI_API_KEY` من تبويب **Secrets**.
+- **Heroku** ([Procfile](Procfile)، [heroku.yml](heroku.yml)، [app.json](app.json)): يعمل مباشرة سواء عبر Node.js Buildpack (`web: node server.js`) أو Container Stack (`Dockerfile`).
