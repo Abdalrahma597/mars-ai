@@ -2122,7 +2122,8 @@ Right now in **Built-in Local Mode**, I can immediately help you with:
       ta.style.height = "auto";
       ta.style.height = Math.min(ta.scrollHeight, 160) + "px";
       const cc = document.getElementById("charCount");
-      cc.textContent = ta.value.length > 0 ? `${ta.value.length}` : "";
+      const len = ta.value.trim().length;
+      cc.textContent = len > 0 ? `${len}` : "";
     }
 
     // --- Modals ---
