@@ -252,6 +252,15 @@
       border-color: #e85d2a;
       box-shadow: 0 0 0 3px color-mix(in srgb, #e85d2a 18%, transparent);
     }
+    @media (min-width: 768px) {
+      #sidebar {
+        transform: none !important;
+        position: static !important;
+      }
+      #sidebarBackdrop {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 <body class="h-full bg-[var(--background)] text-[var(--foreground)] antialiased">
@@ -272,7 +281,7 @@
             <img class="mars-logo-img w-full h-full object-cover" alt="MARS AI" />
           </div>
           <div class="min-w-0">
-            <div class="font-bold text-sm tracking-wide leading-tight flex items-center gap-1.5">
+            <div dir="ltr" class="font-bold text-sm tracking-wide leading-tight flex items-center gap-1.5 w-fit">
               <span>MARS</span><span class="text-[#e85d2a]">AI</span>
             </div>
             <div id="brandSub" class="text-xs text-[var(--muted-foreground)] truncate">مساعدك الذكي</div>
@@ -1821,7 +1830,7 @@ Right now in **Built-in Local Mode**, I can immediately help you with:
           return `
             <div class="flex justify-end group">
               <div class="max-w-[88%] sm:max-w-[78%] space-y-1.5">
-                <div class="user-bubble rounded-2xl rounded-se-sm px-4 py-2.5 text-sm whitespace-pre-wrap break-words">${escapeHtml(m.content)}</div>
+                <div dir="auto" class="user-bubble rounded-2xl rounded-se-sm px-4 py-2.5 text-sm whitespace-pre-wrap break-words">${escapeHtml(m.content)}</div>
                 ${attChips ? `<div class="flex flex-wrap justify-end gap-1">${attChips}</div>` : ""}
                 <div class="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                   <button type="button" data-copy-msg="${idx}" class="text-xs px-2 py-0.5 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] cursor-pointer">${escapeHtml(tr.copy)}</button>
@@ -1842,10 +1851,10 @@ Right now in **Built-in Local Mode**, I can immediately help you with:
             </div>
             <div class="min-w-0 flex-1 space-y-1.5">
               <div class="flex items-center gap-2 text-xs">
-                <span class="font-bold">MARS <span class="text-[#e85d2a]">AI</span></span>
+                <span dir="ltr" class="font-bold">MARS <span class="text-[#e85d2a]">AI</span></span>
                 ${m.engineLabel ? `<span class="text-[var(--muted-foreground)] px-1.5 py-0.2 rounded bg-[var(--card)] border border-[var(--border)]">${escapeHtml(m.engineLabel)}</span>` : ""}
               </div>
-              <div class="md-content text-sm leading-relaxed text-[var(--foreground)]">${bodyContent}</div>
+              <div dir="auto" class="md-content text-sm leading-relaxed text-[var(--foreground)]">${bodyContent}</div>
               ${!isStreamingThis ? `
                 <div class="flex items-center gap-1 pt-1">
                   <button type="button" data-copy-msg="${idx}" class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] cursor-pointer transition-colors">
@@ -2224,6 +2233,13 @@ Right now in **Built-in Local Mode**, I can immediately help you with:
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
         sendMessage();
+        requestAnimationFrame(() => {
+          const ta = document.getElementById("promptInput");
+          if (ta && !ta.value.trim()) {
+            ta.value = "";
+            autoResizeTextarea();
+          }
+        });
       }
     });
 
