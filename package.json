@@ -1,6 +1,6 @@
 {
   "name": "mars-ai",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MARS AI — Bilingual Arabic/English AI assistant with zero-dependency Node.js backend and PWA support.",
   "main": "server.js",
   "scripts": {
